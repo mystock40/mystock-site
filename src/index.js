@@ -7,7 +7,9 @@ const SCHEMA = [
 const json = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 const MAX = 25 * 1024 * 1024; // KV limit per file
 let ready;
-const setup = db => ready ||= db.batch(SCHEMA.map(q => db.prepare(q))).catch(e => { ready = null; throw e; });
+const addColumn = db => db.prepare("ALTER TABLE assets ADD COLUMN subcategory TEXT").run()
+  .catch(e => { if (!/duplicate column/i.test(e.message)) throw e; });
+const setup = db => ready ||= db.batch(SCHEMA.map(q => db.prepare(q))).then(() => addColumn(db)).catch(e => { ready = null; throw e; });
 
 async function isAdmin(req, env) {
   if (!env.ADMIN_PASSWORD) return false;
@@ -23,7 +25,7 @@ export default {
       if (path.startsWith("/api/") || path === "/sitemap.xml" || path.startsWith("/media/")) await setup(env.DB);
 
       if (path === "/api/assets" && m === "GET") {
-        const { results } = await env.DB.prepare("SELECT id,title,description,keywords,category,format,price,preview_type FROM assets ORDER BY id DESC").all();
+        const { results } = await env.DB.prepare("SELECT id,title,description,keywords,category,format,price,preview_type,subcategory FROM assets ORDER BY id DESC").all();
         return json(results);
       }
 
@@ -62,8 +64,8 @@ export default {
           if (!f.get("title") || !(price > 0) || !preview?.size || !master?.size) return json({ error: "Fill in title, price and both files" }, 400);
           if (!/^(image\/(jpeg|png|webp)|video\/(mp4|webm))$/.test(preview.type)) return json({ error: "Preview must be JPG, PNG, WebP, MP4 or WebM" }, 400);
           if (preview.size > MAX || master.size > MAX) return json({ error: "Each file must be 25 MB or smaller" }, 400);
-          const row = await env.DB.prepare("INSERT INTO assets (title,description,keywords,category,format,price,preview_type,file_name) VALUES (?,?,?,?,?,?,?,?) RETURNING id")
-            .bind(f.get("title"), f.get("description"), f.get("keywords"), f.get("category"), f.get("format"), price, preview.type, master.name).first();
+          const row = await env.DB.prepare("INSERT INTO assets (title,description,keywords,category,format,price,preview_type,file_name,subcategory) VALUES (?,?,?,?,?,?,?,?,?) RETURNING id")
+            .bind(f.get("title"), f.get("description"), f.get("keywords"), f.get("category"), f.get("format"), price, preview.type, master.name, f.get("subcategory")).first();
           try {
             await env.FILES_KV.put("preview:" + row.id, await preview.arrayBuffer(), { metadata: { type: preview.type } });
             await env.FILES_KV.put("master:" + row.id, await master.arrayBuffer());
@@ -80,6 +82,11 @@ export default {
           const body = a && await env.FILES_KV.get("master:" + hit[1], "stream");
           if (!body) return json({ error: "Not found" }, 404);
           return new Response(body, { headers: { "Content-Type": "application/octet-stream", "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(a.file_name)}` } });
+        }
+        if (hit && m === "PATCH") {
+          const b = await req.json();
+          await env.DB.prepare("UPDATE assets SET category=?, subcategory=? WHERE id=?").bind(b.category === "vid" ? "vid" : "vec", String(b.subcategory || ""), hit[1]).run();
+          return json({ ok: true });
         }
         if (hit && m === "DELETE") {
           await env.DB.prepare("DELETE FROM assets WHERE id=?").bind(hit[1]).run();

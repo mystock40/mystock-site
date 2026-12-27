@@ -1,0 +1,10 @@
+{
+  // "name" must be exactly your existing Worker's name
+  "name": "mystock",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // No IDs: Wrangler creates the database and KV on first deploy
+  "d1_databases": [{ "binding": "DB", "database_name": "mystock-db" }],
+  "kv_namespaces": [{ "binding": "FILES_KV" }]
+}

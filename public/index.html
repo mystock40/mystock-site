@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MyStock</title>
+<meta name="description" content="MyStock is a microstock storefront for vector graphics, POD designs, and motion assets with custom design orders.">
+<link rel="canonical" href="https://usemystock.com/">
+<meta name="claude:search" content="Preview of MyStock, a single-seller microstock storefront for vector graphics and motion assets with custom design orders. Visitors can search, filter assets and try the buy and order forms. Navy and indigo hero with pink accents.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F8FAFC;--card:#fff;--ink:#0F172A;--mut:#526077;--line:#E2E8F0;--ind:#6366F1;--pink:#EC4899;--btn:#4F46E5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0B1120;--card:#162036;--ink:#F1F5F9;--mut:#A8B4C8;--line:#2A3650;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0B1120;--card:#162036;--ink:#F1F5F9;--mut:#A8B4C8;--line:#2A3650;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(76px + env(safe-area-inset-top,0px))}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+a{color:inherit;text-decoration:none}
+.w{max-width:1160px;margin:auto;padding:0 20px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:6}
+header .w,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header .w{min-height:70px}
+.logo{font-weight:800;font-size:24px;display:flex;gap:10px;align-items:center}
+.logo i{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--ind),var(--pink));display:grid;place-items:center;color:#fff;font-size:15px;font-style:normal}
+.logo span{color:var(--ind)}
+nav{display:flex;gap:24px;font-size:15px;overflow-x:auto}
+nav a:hover{color:var(--ind)}
+button,.b{font:600 14px inherit;font-family:inherit;border:0;border-radius:10px;padding:11px 20px;cursor:pointer;background:var(--btn);color:#fff;display:inline-block}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.g{background:linear-gradient(90deg,var(--ind),var(--pink))}
+.adm{width:40px;height:40px;padding:0;border-radius:50%;background:transparent;border:1px solid var(--line);color:var(--ink)}
+.hero{background:radial-gradient(circle at 90% 100%,#ec489955,transparent 40%),linear-gradient(150deg,#0F172A,#312E81);color:#fff;text-align:center;padding:64px 0}
+.badge{display:inline-block;border:1px solid var(--ind);border-radius:99px;padding:5px 16px;font-size:13px;background:#6366f133}
+h1{font-size:clamp(30px,5vw,54px);line-height:1.15;letter-spacing:-.02em;margin:18px auto;max-width:900px}
+.hero p{max-width:640px;margin:auto;color:#CBD5E1}
+.search{display:flex;max-width:640px;margin:28px auto 18px;background:#fff;border-radius:14px;padding:6px}
+.search input{flex:1;min-width:0;border:0;background:none;color:#0F172A;padding:0 14px;font:inherit}
+.out{background:transparent;border:1px solid #818CF8}
+section{padding:56px 0}
+h2{font-size:28px;line-height:1.3}
+.c{text-align:center;margin-bottom:28px}.c p,.mut{color:var(--mut)}
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.card h3{font-size:18px;line-height:1.35;margin-bottom:8px}
+.ic{font-size:28px;margin-bottom:10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.asset{padding:12px}
+.pv{position:relative;height:180px;border-radius:10px;overflow:hidden;display:grid;place-items:center;font-size:66px;background:var(--a)}
+.pv::after{content:"MyStock   MyStock   MyStock";position:absolute;white-space:pre;transform:rotate(-28deg);color:#ffffffb0;font:800 22px sans-serif;text-shadow:0 0 3px #0006}
+.pv b{position:absolute;top:8px;left:8px;font-size:11px;background:#0F172Acc;color:#fff;padding:2px 9px;border-radius:6px}
+.mv{background-size:300% 300%;animation:m 6s ease-in-out infinite alternate}
+@keyframes m{to{background-position:100% 100%}}
+@media(prefers-reduced-motion:reduce){.mv{animation:none}html{scroll-behavior:auto}}
+.asset h3{font-size:15px;margin:12px 0 0}.asset small{color:var(--mut)}
+.price{font-weight:800;color:#16A34A;font-size:19px}
+.cta{background:linear-gradient(120deg,#4F46E5,#7C3AED 70%,#DB2777);color:#fff;border-radius:22px;padding:38px}
+.cta ul{padding-left:18px;margin-top:12px}
+.w-btn{background:#fff;color:#312E81}
+footer{background:#0F172A;color:#CBD5E1;padding:48px 0 24px;font-size:14px}
+footer a,footer .lk{display:block;background:none;padding:3px 0;color:inherit;font-weight:400;text-align:left}
+footer h4{color:#fff;margin-bottom:8px}
+.soc{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.soc button{background:#1E293B;padding:6px 12px;font-size:12px}
+dialog{margin:auto;width:min(480px,92vw);border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:26px}
+dialog::backdrop{background:#020617aa}
+dialog input,dialog select,dialog textarea{width:100%;margin:5px 0;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.x{float:right;background:none;color:var(--mut);padding:0 4px;font-size:22px}
+.oh{background:linear-gradient(150deg,#1E1B4B,#312E81);color:#fff;padding:44px 0}.oh h1{margin:0 0 8px;font-size:clamp(26px,4vw,40px)}.oh p{max-width:600px;color:#CBD5E1}
+.num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--btn);color:#fff;font-weight:800;margin-bottom:10px}
+.cols{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start;margin-top:22px}
+.cols input,.cols select,.cols textarea{width:100%;margin:4px 0 12px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.fg{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.cols label{font-size:13px;font-weight:600}
+.est{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--ind);border-radius:10px;padding:12px;margin-bottom:12px}
+.chat{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;padding:13px;color:#fff;border-radius:10px;font-weight:600}.chat svg{width:22px;height:22px;fill:currentColor}
+.side{display:grid;gap:16px}
+section.w{padding:72px 20px!important}
+.c{margin-bottom:40px}
+.c h2,#assets h2{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.c p{font-size:18px;margin-top:10px}
+.c h2::after{content:"";display:block;width:64px;height:4px;border-radius:4px;margin:14px auto 0;background:linear-gradient(90deg,var(--ind),var(--pink))}
+#assets>.row{margin-bottom:32px!important}
+main>section:nth-of-type(3){background:var(--card);box-shadow:0 0 0 100vmax var(--card);clip-path:inset(0 -100vmax)}
+main>section:nth-of-type(3) .card{background:var(--bg)}
+.ic{width:56px;height:56px;border-radius:14px;background:#6366f11f;display:grid;place-items:center;margin-bottom:18px}
+.two .card{padding:32px}
+.cta{padding:48px;gap:28px}.cta h2{max-width:720px;margin-bottom:8px}
+@media(max-width:600px){section.w{padding:48px 20px!important}.cta{padding:28px}}
+header .w{max-width:none;padding:0 32px;min-height:80px}
+header nav{margin-left:auto;margin-right:18px;gap:32px;font-size:16px;font-weight:600}
+header .adm{width:48px;height:48px;display:grid;place-items:center}
+@media(max-width:1000px){header .w{padding:8px 16px}header nav{order:3;width:100%;margin:0;gap:20px;font-size:14px}}
+.pv img,.pv video{width:100%;height:100%;object-fit:cover}
+.pv::after{pointer-events:none}
+</style>
+</head>
+<body>
+<header><div class="w">
+<a class="logo" href="#home"><i>▶</i><div>My<span>Stock</span></div></a>
+<nav><a href="#home">Home</a><a href="#assets" data-f="vec">Vectors</a><a href="#assets" data-f="vid">Motion Graphics</a><a href="#custom">Custom Order</a><a href="#contact">Contact</a></nav>
+<div class="row"><button class="g" data-order>Request Custom Design</button><button class="adm" aria-label="Admin login" id="admin"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" style="pointer-events:none"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg></button></div>
+</div></header>
+
+<main>
+<div class="hero" id="home"><div class="w">
+<span class="badge">✦ Lowest Market Prices • 100% Commercial License</span>
+<h1>Premium Vector Graphics &amp; Motion Assets at Unbeatable Prices</h1>
+<p>Download Clipart, POD T-Shirt Designs, Illustrations, Flyers, Business Cards &amp; 4K Motion Backgrounds—or hire us for custom graphic &amp; animation work tailored to your brand.</p>
+<form class="search" id="sf"><input id="q" aria-label="Search assets" placeholder="Search vectors, flyers, backgrounds…"><button>Search</button></form>
+<a class="b w-btn" href="#assets">Explore Assets</a> <button class="out" data-order>Order Custom Design</button>
+</div></div>
+
+<section class="w"><div class="c"><h2>Explore Our Creative Library</h2><p>For designers, print sellers and video creators</p></div>
+<div class="grid two">
+<a class="card" href="#assets" data-f="vec"><div class="ic">✒️</div><h3>Vector &amp; Graphic Design</h3><p class="mut">Clipart, POD T-Shirts, Illustrations, Flyers, Posters, Business Cards &amp; Print Templates.</p></a>
+<a class="card" href="#assets" data-f="vid"><div class="ic">🎬</div><h3>Motion Graphics &amp; Video</h3><p class="mut">4K Video Backgrounds, Animated Illustrations, Kinetic Text Animations &amp; Seamless Loops.</p></a>
+</div></section>
+
+<section class="w" id="assets" style="padding-top:0">
+<div class="row" style="margin-bottom:22px"><h2>Trending Downloads</h2><div class="tabs" id="tabs"></div></div>
+<div class="grid" id="list"></div>
+</section>
+
+<section class="w"><div class="c"><h2>Why Choose MyStock?</h2></div><div class="grid">
+<div class="card"><div class="ic">🎨</div><h3>All-in-One Vector &amp; Graphic Hub</h3><p class="mut">POD designs, illustrations, flyers, posters, cards and clipart as editable vector files.</p></div>
+<div class="card"><div class="ic">🎞️</div><h3>Dynamic Motion &amp; Video Graphics</h3><p class="mut">4K backgrounds, animated illustrations and text animations for YouTube and social media.</p></div>
+<div class="card"><div class="ic">💲</div><h3>Lowest Market Prices</h3><p class="mut">Studio-quality assets priced to fit a small creative budget.</p></div>
+<div class="card"><div class="ic">🛠️</div><h3>Custom Design &amp; Animation Service</h3><p class="mut">Bespoke illustrations, print materials and animations made to your brief.</p></div>
+</div></section>
+
+<section class="w" id="custom" style="padding-top:0"><div class="cta row">
+<div><h2>Have a Specific Idea in Mind? Let’s Create It Together!</h2><ul><li>Vector illustrations and POD artwork</li><li>Flyers, posters and business cards</li><li>Logo reveals and text animations</li></ul></div>
+<button class="w-btn" data-order>Start a Custom Order →</button>
+</div></section>
+</main>
+<div id="order" hidden>
+<div class="oh"><div class="w"><h1>Custom Design &amp; Animation Service</h1><p>Need a vector, POD artwork, print template or animation made for your brand? Tell us about your project. Prices start at $5.</p></div></div>
+<section class="w">
+<div class="grid">
+<div class="card"><span class="num">1</span><h3>Submit your brief</h3><p class="mut">Style, sizes, colors, text and reference links.</p></div>
+<div class="card"><span class="num">2</span><h3>Get a quote in 24h</h3><p class="mut">A fixed price and delivery date, with no hidden fees.</p></div>
+<div class="card"><span class="num">3</span><h3>Production &amp; preview</h3><p class="mut">A watermarked preview, with up to 2 revision rounds.</p></div>
+<div class="card"><span class="num">4</span><h3>Delivery &amp; license</h3><p class="mut">Final source files with a royalty-free commercial license.</p></div>
+</div>
+<div class="cols">
+<form class="card" id="of"><h3>Start a custom order</h3>
+<div class="fg">
+<label>Your name *<input required></label><label>Email address *<input type="email" required></label>
+<label>Service type<select id="sv"><option value="5">POD / vector T-shirt design</option><option value="5">Clipart / illustration</option><option value="5">Flyer / business card</option><option value="15">Animation / motion</option></select></label>
+<label>Complexity<select id="cx"><option value="1">Simple</option><option value="2">Detailed</option><option value="4">Premium</option></select></label>
+<label>Delivery speed<select id="sp"><option value="1">Standard (3–5 business days)</option><option value="1.5">Rush</option></select></label>
+<label>Deadline<input type="date"></label>
+<label>Your budget (optional)<select><option>Not sure</option><option>$5 – $25</option><option>$25 – $50</option><option>$50+</option></select></label>
+<label>Reference link (optional)<input type="url" placeholder="https://"></label>
+</div>
+<label>Project details *<textarea rows="4" required></textarea></label>
+<div class="est"><span>Live estimate</span><b id="es"></b></div>
+<button style="width:100%">Send project brief</button><p class="mut" id="ok" role="status"></p></form>
+<div class="side">
+<div class="card"><h3>Prefer to chat?</h3><p class="mut">Skip the form and message us directly.</p>
+<a class="chat" data-chat="wa" href="#" style="background:#0B7A43"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.3A10 10 0 1 0 12 2zm4.6 13.7c-.3.8-1.500 1.400-2.300 1.300-2.500-.3-6.300-3.500-7-6 -.2-1 .5-2.500 1.400-2.700h1l1.200 2.700-.9 1.200c.8 1.700 2.100 2.900 3.900 3.700l1-1.200 2 1z"/></svg>Chat with us on WhatsApp</a>
+<a class="chat" data-chat="fb" href="#" style="background:#0866D6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.400 2 2 6.100 2 11.500c0 2.900 1.200 5.300 3.300 7V22l3-1.700c1.200.4 2.400.6 3.700.6 5.600 0 10-4.100 10-9.400S17.600 2 12 2zm1 12.500-2.500-2.700-4.900 2.700L11 8.800l2.600 2.700 4.800-2.700z"/></svg>Chat with us on Messenger</a></div>
+<div class="card"><h3>What’s included</h3><p class="mut">Vector and print: AI, EPS, SVG, JPG, PNG. Motion: 4K MP4, MOV and WebM with transparent (alpha) background. Up to 2 revisions and a commercial license.</p></div>
+<div class="card"><h3>Typical turnaround</h3><p class="mut">Vector and print: 2–3 business days. Animation: 4–5 business days.</p></div>
+<div class="card"><h3>Fair pricing</h3><p class="mut">Custom work starts at $5. You get a fixed quote before we start.</p></div>
+</div></div></section></div>
+
+<footer id="contact"><div class="w">
+<div class="grid">
+<div><div class="logo" style="color:#fff"><i>▶</i><div>My<span>Stock</span></div></div><p>Vector graphics, motion backgrounds and custom design at low prices.</p><div class="soc" id="soc"></div></div>
+<div><h4>Browse Assets</h4><a href="#assets" data-f="vec">Vectors &amp; POD Designs</a><a href="#assets" data-f="vid">Motion Graphics &amp; Loops</a><a href="#custom">Custom Order Request</a></div>
+<div id="legal"><h4>Legal &amp; Support</h4></div>
+</div>
+<p style="text-align:center;margin-top:30px">© 2026 MyStock. All rights reserved.</p>
+</div></footer>
+<dialog id="d"><button class="x" aria-label="Close" onclick="d.close()">×</button><div id="m"></div></dialog>
+
+<script>
+const $=s=>document.querySelector(s),d=$('#d');
+// Your links: WhatsApp number with country code (digits only) and Facebook page username
+const WA='',FB='';
+function est(){const v=Math.round($('#sv').value*$('#cx').value*$('#sp').value);$('#es').textContent='$'+v+' – $'+v*2}
+$('#of').addEventListener('input',est);est();
+function route(){const h=location.hash.slice(1),o=h=='custom-order';$('#order').hidden=!o;$('main').hidden=o;if(o)scrollTo(0,0);else if(h)document.getElementById(h)?.scrollIntoView()}
+addEventListener('hashchange',route);route();
+let A=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+fetch('/api/assets').then(r=>r.ok?r.json():Promise.reject()).then(L=>{
+A=L.map(a=>[a.id,esc(a.title),esc(a.format),a.price,esc(a.category),a.preview_type.startsWith('video'),esc(a.keywords)]);draw();
+const x=L.find(a=>a.id==new URLSearchParams(location.search).get('asset'));if(x){$('#q').value=x.title;draw();$('#assets').scrollIntoView()}
+}).catch(()=>$('#list').textContent='Could not load products. Please refresh.');
+let f='all';
+const T={all:'All',vec:'POD & Vectors',fly:'Flyers & Cards',vid:'Video Backgrounds',ani:'Animated Graphics'};
+function draw(){
+const q=$('#q').value.trim().toLowerCase();
+$('#tabs').innerHTML=Object.entries(T).map(([k,v])=>`<button data-f="${k}" aria-pressed="${k==f}">${v}</button>`).join('');
+const L=A.filter(a=>(f=='all'||a[4]==f)&&(a.join(' ')+T[a[4]]).toLowerCase().includes(q));
+$('#list').innerHTML=L.map(a=>`<article class="card asset"><div class="pv">${a[5]?`<video src="/media/${a[0]}" autoplay muted loop playsinline></video>`:`<img src="/media/${a[0]}" alt="${a[1]}" loading="lazy">`}</div><h3>${a[1]}</h3><small>ID: #${a[0]} • ${a[2]}</small><div class="row"><span class="price">$${a[3].toFixed(2)}</span><button data-buy="${a[0]}">Buy Now</button></div></article>`).join('')||'<p class="mut">No products to show yet.</p>';
+}
+function open(h){$('#m').innerHTML=h;d.showModal()}
+const P=['License Agreement','Terms & Conditions','Privacy Policy','Refund Policy','My Downloads','Contact Support'];
+$('#legal').innerHTML+=P.map(p=>`<button class="lk" data-page="${p}">${p}</button>`).join('');
+$('#soc').innerHTML=['Facebook','YouTube','Pinterest','Behance','Dribbble','Gumroad'].map(s=>`<button data-page="${s}">${s}</button>`).join('');
+document.addEventListener('click',e=>{
+const t=e.target.closest('[data-f],[data-buy],[data-order],[data-page],[data-chat],[href="#custom"],#admin');if(!t)return;
+if(t.dataset.chat){e.preventDefault();const w=t.dataset.chat=='wa',id=w?WA:FB;if(id)window.open((w?'https://wa.me/':'https://m.me/')+id,'_blank','noopener');else open('<h3>Link not added yet</h3><p class="mut">This chat button will work once the contact is added.</p>');return}
+if('order' in t.dataset||t.getAttribute('href')=='#custom'){e.preventDefault();location.hash='custom-order';return}
+if(t.dataset.f){f=t.dataset.f;$('#q').value='';draw()}
+else if(t.dataset.buy){const a=A.find(x=>x[0]==t.dataset.buy);open(`<h3>${a[1]}</h3><p>Total: <span class="price">$${a[3].toFixed(2)}</span></p><p class="mut">Online payment is not available yet. Please contact us to buy this item.</p>`)}
+else if(t.id=='admin')location.href='/admin';
+else open(`<h3>${t.dataset.page}</h3><p class="mut">This page or link is not added yet.</p>`);
+});
+document.addEventListener('submit',e=>{
+e.preventDefault();
+if(e.target.id=='of'){const o=e.target,v=[...o.querySelectorAll('input,select,textarea')];
+// order: name,email,service,complexity,speed,deadline,budget,link,details
+const x=v.map(n=>n.tagName=='SELECT'?n.selectedOptions[0].text:n.value);
+$('#ok').textContent='Sending…';
+fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:x[0],email:x[1],service:x[2],details:x[8],extra:`${x[3]}, ${x[4]}, deadline: ${x[5]||'-'}, budget: ${x[6]}, link: ${x[7]||'-'}, estimate: ${$('#es').textContent}`})}).then(r=>{if(!r.ok)throw 0;o.reset();est();$('#ok').textContent='Request received. We will reply by email.'}).catch(()=>$('#ok').textContent='Could not send. Please try again.')}
+else{f='all';draw();$('#assets').scrollIntoView()}
+});
+draw();
+</script>
+</body>
+</html>

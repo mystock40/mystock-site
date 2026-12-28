@@ -73,8 +73,10 @@ function big(src,video){const box=$('#big');box.textContent='';if(!src)return;co
 let pend=null;
 const pick=x=>{pend=x;big(URL.createObjectURL(x),x.type.startsWith('video'))};
 f.elements.preview.onchange=e=>{const x=e.target.files[0];if(x&&isPrev(x))pick(x);else{e.target.value='';if(x)say('Preview must be JPG, PNG, WebP, MP4 or WebM')}};
-f.elements.master.onchange=async e=>{const x=e.target.files[0],a=list.find(v=>v.id==cur);if(!isZip(x))return;
-try{const z=await unzip(x);if(!f.elements.format.value)f.elements.format.value=formats(z.names);if(!pend&&!a.preview_type&&z.preview)pick(z.preview)}catch{say('Could not read this ZIP')}};
+f.elements.master.onchange=async e=>{const x=e.target.files[0],a=list.find(v=>v.id==cur);
+if(isVid(x)){try{pick(await clip(x));say('Preview ready. Press Save.')}catch(err){fail(err)}return}
+if(!isZip(x))return;
+try{const z=await unzip(x);if(!f.elements.format.value)f.elements.format.value=formats(z.names);if(!pend&&!a.preview_type&&z.preview)pick(z.preview.type.startsWith('video')?await clip(z.preview):z.preview)}catch{say('Could not read this ZIP')}};
 for(const box of document.querySelectorAll('.files label')){const input=box.querySelector('input');
 for(const ev of ['dragover','dragleave','drop'])box.addEventListener(ev,e=>{e.preventDefault();box.classList.toggle('on',ev=='dragover');if(ev=='drop'){const t=new DataTransfer();t.items.add(e.dataTransfer.files[0]);input.files=t.files;input.dispatchEvent(new Event('change'))}})}
 for(const ev of ['dragover','drop'])addEventListener(ev,e=>e.preventDefault());
@@ -112,14 +114,34 @@ x.translate(w/2,h/2);x.rotate(-Math.PI/6);const r=Math.hypot(w,h)/2;
 for(let y=-r;y<r;y+=s*3.5)for(let z=-r;z<r;z+=s*9){x.strokeText('UseMyStock',z,y);x.fillText('UseMyStock',z,y)}
 const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));
 return new File([blob],'preview.jpg',{type:'image/jpeg'})}
+const isVid=x=>x&&['mp4','mov','webm','m4v'].includes(ext(x.name));
+// Records a small, silent, watermarked clip from the first 8 seconds of a video
+async function clip(file){
+say('Making video preview… keep this tab open');
+const v=document.createElement('video');v.muted=v.playsInline=true;v.preload='auto';
+const url=URL.createObjectURL(file);
+await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('This browser cannot read the video. Use an H.264 MP4, or add a preview yourself.'));v.src=url});
+const k=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
+const w=c.width=2*Math.round(v.videoWidth*k/2),h=c.height=2*Math.round(v.videoHeight*k/2),x=c.getContext('2d'),s=Math.max(14,Math.round(w/16));
+const paint=()=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.drawImage(v,0,0,w,h);x.save();x.font='bold '+s+'px sans-serif';x.textAlign='center';x.fillStyle='rgba(255,255,255,.55)';x.strokeStyle='rgba(0,0,0,.35)';x.translate(w/2,h/2);x.rotate(-Math.PI/9);
+for(const y of [-h/3,0,h/3]){x.strokeText('UseMyStock    UseMyStock',0,y);x.fillText('UseMyStock    UseMyStock',0,y)}x.restore()};
+const type=['video/mp4;codecs=avc1','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+const rec=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:900000}),parts=[];
+rec.ondataavailable=e=>parts.push(e.data);const done=new Promise(ok=>rec.onstop=ok);
+paint();await v.play();rec.start();
+await new Promise(ok=>{const tick=()=>{if(v.ended||v.currentTime>=8)return ok();paint();requestAnimationFrame(tick)};tick()});
+rec.stop();await done;v.pause();URL.revokeObjectURL(url);
+const mime=type.split(';')[0];
+return new File(parts,'preview.'+mime.split('/')[1],{type:mime})}
 const formats=names=>[...new Set(names.map(n=>ext(n).toUpperCase()).filter(x=>['AI','EPS','SVG','JPG','PNG','MP4','MOV','WEBM'].includes(x)))].join(', ');
 const isPrev=x=>/^(image\/(jpeg|png|webp)|video\/(mp4|webm))$/.test(x.type);
 async function upload(files){
 const groups={};
-for(const x of files){const n=x.name.replace(/\.[^.]+$/,''),k=isPrev(x)?'preview':'master';(groups[n]||={})[k]=x}
+for(const x of files){const n=x.name.replace(/\.[^.]+$/,''),k=isPrev(x)&&x.type.startsWith('image')?'preview':'master';(groups[n]||={})[k]=x}
 for(const [n,p] of Object.entries(groups)){
 say('Uploading '+n+'…');const d=new FormData();d.set('title',n);
-if(isZip(p.master)){const z=await unzip(p.master).catch(()=>({names:[]}));p.preview||=z.preview;d.set('format',formats(z.names))}
+if(isZip(p.master)){const z=await unzip(p.master).catch(()=>({names:[]}));d.set('format',formats(z.names));if(!p.preview&&z.preview)p.preview=z.preview.type.startsWith('video')?await clip(z.preview):z.preview}
+if(isVid(p.master)){d.set('category','vid');d.set('format',ext(p.master.name).toUpperCase());d.set('resolution',await size(p.master).catch(()=>''));if(!p.preview){const c=await clip(p.master).catch(e=>(alert(e.message),null));if(c)d.set('preview',c)}}
 if(p.preview){d.set('resolution',await size(p.preview).catch(()=>''));if(p.preview.type.startsWith('video'))d.set('category','vid');d.set('preview',await watermark(p.preview))}
 if(p.master)d.set('master',p.master);
 cur=(await(await api('assets',{method:'POST',body:d})).json()).id}

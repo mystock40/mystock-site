@@ -217,7 +217,7 @@ const words=String(a.keywords||'').split(',').map(x=>x.trim()).filter(Boolean);
 const sim=A.filter(x=>x.id!=a.id&&grp(x)==grp(a)).sort((x,y)=>(y.subcategory==a.subcategory)-(x.subcategory==a.subcategory)).slice(0,8);
 const date=a.created_at?new Date(a.created_at.replace(' ','T')+'Z').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'2-digit'}):'—';
 $('#detail').innerHTML=`<section class="w"><div class="dt"><div><div class="view">${media(a,'controls')}</div>
-<div class="meta"><div><small>Resolution</small>${esc(a.resolution||'—')}</div><div><small>File type</small>${esc(a.format)}</div></div></div>
+<div class="meta"><div><small>Resolution</small>${esc(a.resolution||'—')}</div><div><small>File type</small>${esc(a.format)}</div>${a.duration?`<div><small>Duration (full video)</small>${esc(a.duration)}</div>`:''}</div></div>
 <div class="info"><div class="card"><small>One-time purchase</small><div class="price">$${(+a.price).toFixed(2)}</div><button class="wide" id="buy">Buy Now</button><button class="wide ghost" id="dl">Download</button><p id="note" role="status"></p></div>
 <div class="card info"><b>Image details</b><div>Asset ID: <b>${+a.id}</b> <button class="ghost" id="copy" data-n="${+a.id}" style="padding:2px 10px">Copy</button></div>
 <div>${esc(a.title)}</div>${a.description?`<details><summary>See more</summary><p>${esc(a.description)}</p></details>`:''}

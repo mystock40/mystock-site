@@ -8,7 +8,7 @@ const json = (data, status = 200) => Response.json(data, { status, headers: { "C
 const MAX = 25 * 1024 * 1024; // KV limit per file
 let ready;
 const addColumn = async db => {
-  for (const c of ["subcategory TEXT", "status TEXT DEFAULT 'published'", "resolution TEXT"]) {
+  for (const c of ["subcategory TEXT", "status TEXT DEFAULT 'published'", "resolution TEXT", "duration TEXT"]) {
     await db.prepare("ALTER TABLE assets ADD COLUMN " + c).run()
       .catch(e => { if (!/duplicate column/i.test(e.message)) throw e; });
   }
@@ -29,7 +29,7 @@ export default {
       if (path.startsWith("/api/") || path === "/sitemap.xml" || path.startsWith("/media/")) await setup(env.DB);
 
       if (path === "/api/assets" && m === "GET") {
-        const { results } = await env.DB.prepare("SELECT id,title,description,keywords,category,format,price,preview_type,subcategory,resolution,created_at FROM assets WHERE status='published' ORDER BY id DESC").all();
+        const { results } = await env.DB.prepare("SELECT id,title,description,keywords,category,format,price,preview_type,subcategory,resolution,duration,created_at FROM assets WHERE status='published' ORDER BY id DESC").all();
         return json(results);
       }
 
@@ -81,9 +81,9 @@ export default {
             if (!a) return json({ error: "Not found" }, 404);
           } else {
             if (!preview && !master) return json({ error: "Choose a file" }, 400);
-            a = { title: "", description: "", keywords: "", category: "vec", subcategory: "", format: "", price: 0, preview_type: "", file_name: "", resolution: "", status: "draft" };
+            a = { title: "", description: "", keywords: "", category: "vec", subcategory: "", format: "", price: 0, preview_type: "", file_name: "", resolution: "", duration: "", status: "draft" };
           }
-          for (const k of ["title", "description", "keywords", "category", "subcategory", "format", "price", "resolution", "status"]) {
+          for (const k of ["title", "description", "keywords", "category", "subcategory", "format", "price", "resolution", "duration", "status"]) {
             if (f.has(k)) a[k] = f.get(k);
           }
           a.price = Number(a.price) || 0;
@@ -93,7 +93,7 @@ export default {
           if (a.status === "published" && !(a.title && a.format && a.price > 0 && a.preview_type && a.file_name)) {
             return json({ error: "To publish, add title, file format, price, preview and master file" }, 400);
           }
-          const cols = ["title", "description", "keywords", "category", "subcategory", "format", "price", "preview_type", "file_name", "resolution", "status"];
+          const cols = ["title", "description", "keywords", "category", "subcategory", "format", "price", "preview_type", "file_name", "resolution", "duration", "status"];
           const vals = cols.map(k => a[k] ?? "");
           if (!id) {
             id = (await env.DB.prepare(`INSERT INTO assets (${cols}) VALUES (${cols.map(() => "?")}) RETURNING id`).bind(...vals).first()).id;

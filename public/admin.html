@@ -1,34 +1,88 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>UseMyStock Admin</title>
-<style>body{font-family:system-ui;max-width:640px;margin:auto;padding:20px}input,select,textarea,button{width:100%;box-sizing:border-box;padding:10px;margin:5px 0;font:inherit}button{background:#4F46E5;color:#fff;border:0;border-radius:8px}article{border:1px solid #ccc;border-radius:8px;padding:10px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}article button{width:auto;margin-right:8px}</style></head><body>
-<h1>UseMyStock Admin</h1>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#fff;color:#111}[hidden]{display:none!important}
+h1{margin:0;padding:16px;text-align:center;background:#FDDBA9;font-size:26px}
+input,textarea,select,button{font:inherit;padding:9px;border-radius:8px;border:1px solid #9bb88a}input,textarea,select{width:100%;background:#D5EBC5;margin:3px 0 10px}
+button{cursor:pointer;background:#4F46E5;color:#fff;border:0}
+#login{max-width:320px;margin:40px auto;padding:0 16px}
+#panel{display:grid;grid-template-columns:1fr 360px;min-height:80vh}main{padding:16px;min-width:0}aside{border-left:1px solid #ccc;padding:16px}
+@media(max-width:800px){#panel{grid-template-columns:1fr}aside{border:0;border-top:1px solid #ccc}}
+nav button{background:none;color:#111;font-size:22px;border-radius:0;border-bottom:3px solid transparent;margin-right:16px}nav button[aria-pressed=true]{border-color:#111}
+#drop{display:block;text-align:center;border:2px dashed #555;border-radius:14px;padding:22px;margin:16px 0;cursor:pointer}#drop.on{background:#EEF2FF}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}#grid h3{grid-column:1/-1;margin:10px 0 0;font-size:13px;color:#666}
+#grid button{background:#fff;color:#111;border:1px solid #ddd;padding:6px;min-width:0}#grid button.sel{outline:3px solid #4F46E5}
+#grid img,#grid video,#grid i{display:grid;place-items:center;width:100%;height:90px;object-fit:contain;font-style:normal;color:#888}
+#grid span{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box{background:#D5EBC5;border-radius:8px;padding:10px;margin-bottom:12px}
+.files{display:grid;grid-template-columns:1fr 1fr;gap:10px}.files label{display:block;background:#F79E80;border-radius:10px;padding:10px;font-size:12px;overflow-wrap:anywhere;min-width:0}.files input{background:#fff;font-size:11px}
+.act{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+#big{margin-bottom:12px}#big img,#big video{display:block;width:100%;max-height:240px;object-fit:contain;background:#eee;border-radius:10px}
+</style></head><body>
+<h1>UseMyStock Admin Panel</h1>
 <form id="login"><input type="password" id="pw" placeholder="Admin password" required><button>Log in</button></form>
-<p id="msg" role="status"></p>
-<div id="panel" hidden>
-<h2>Add product</h2>
-<form id="add"><input name="title" placeholder="Title" required><textarea name="description" placeholder="Description"></textarea><input name="keywords" placeholder="Keywords">
-<label>Category<select name="category" id="cat"><option value="vec">POD &amp; Vectors</option><option value="vid">Motiongraphics</option></select></label><label>Subcategory<select name="subcategory" id="sub"></select></label>
-<input name="format" placeholder="Format, e.g. AI, EPS, SVG" required><input name="price" type="number" step="0.01" min="0.5" placeholder="Price (USD)" required>
-<label>Watermarked preview (max 25 MB)<input type="file" name="preview" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" required></label>
-<label>Master file, private (max 25 MB)<input type="file" name="master" required></label><button>Upload</button></form>
-<h2>Products</h2><div id="assets"></div><h2>Custom orders</h2><div id="orders"></div></div>
+<p id="msg" role="status" style="text-align:center"></p>
+<div id="panel" hidden><main>
+<nav><button data-tab="draft"></button><button data-tab="published"></button></nav>
+<label id="drop">⬆<br><b>Upload file</b><br><small>Drag &amp; drop or browse. Preview and master with the same file name are paired.</small><input id="up" type="file" multiple hidden></label>
+<div id="grid"></div></main>
+<aside><p id="none">Upload a file or select one to edit it.</p>
+<form id="edit" hidden><div class="box" id="info"></div><div id="big"></div>
+<label>Title<input name="title"></label><label>Description<textarea name="description" rows="3"></textarea></label><label>Keywords<textarea name="keywords" rows="2"></textarea></label>
+<label>Category<select name="category" id="cat"><option value="vec">POD &amp; Vectors</option><option value="vid">Motiongraphics</option></select></label>
+<label>Subcategory<select name="subcategory" id="sub"></select></label>
+<label>File format<input name="format" placeholder="AI, EPS, SVG"></label><label>Price (USD)<input name="price" type="number" step="0.01" min="0"></label>
+<div class="files"><label>Watermarked preview<span id="pn"></span><input type="file" name="preview" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label><label>Master file, private<span id="mn"></span><input type="file" name="master"></label></div>
+<div class="act"><button name="do" value="save">Save</button><button name="do" value="toggle" id="tog"></button><button type="button" id="dl">Download</button><button type="button" id="del" style="background:#DC2626">Delete</button></div>
+</form></aside></div>
 <script>
-const $=s=>document.querySelector(s);let pw='';
+const $=s=>document.querySelector(s),f=$('#edit');
+let pw='',list=[],tab='draft',cur=null,ver=Date.now();
 const SUB={vec:['POD related', 'Clipart & illustration', 'Backgrounds/Textures', 'Signs/Symbols', 'Business/Finance', 'Holidays', 'Template & Print'],vid:['Backgrounds/Textures', 'Holidays concept', 'Technology', 'Business/Finance', 'Abstract', 'Religion', 'Animated art', 'Text animation']};
-function fill(c,el){el.replaceChildren(...SUB[c].map(x=>new Option(x)))}
-$('#cat').onchange=()=>fill($('#cat').value,$('#sub'));fill('vec',$('#sub'));
-async function api(p,o={}){const r=await fetch(p,{...o,headers:{Authorization:'Bearer '+pw}});if(!r.ok)throw new Error((await r.json()).error);return r}
-function card(box,text,buttons=[]){const a=document.createElement('article');a.textContent=text+'\n';for(const[n,fn]of buttons){const b=document.createElement('button');b.textContent=n;b.onclick=()=>fn().catch(show);a.append(b)}$(box).append(a)}
-const show=e=>$('#msg').textContent=e.message;
-async function load(){
-const orders=await(await api('/api/admin/orders')).json(),assets=await(await fetch('/api/assets')).json();
-$('#panel').hidden=false;$('#login').hidden=true;$('#assets').textContent=$('#orders').textContent='';
-for(const a of assets)card('#assets',`#${a.id} ${a.title} ($${a.price})`,[['Download',async()=>{const r=await api('/api/admin/assets/'+a.id),l=document.createElement('a');l.href=URL.createObjectURL(await r.blob());l.download=decodeURIComponent(r.headers.get('Content-Disposition').split("''")[1]);l.click()}],['Delete',async()=>{if(confirm('Delete #'+a.id+'?')){await api('/api/admin/assets/'+a.id,{method:'DELETE'});await load()}}]]);
-for(const [i,x] of assets.entries()){const box=$('#assets').children[i],sel=document.createElement('select');
-sel.add(new Option('Set subcategory…',''));for(const c in SUB)for(const n of SUB[c])sel.add(new Option((c=='vec'?'POD & Vectors':'Motiongraphics')+' › '+n,c+'|'+n));
-sel.value=x.subcategory?(['vid','ani'].includes(x.category)?'vid':'vec')+'|'+x.subcategory:'';
-sel.onchange=()=>{const[category,subcategory]=sel.value.split('|');api('/api/admin/assets/'+x.id,{method:'PATCH',body:JSON.stringify({category,subcategory})}).then(()=>$('#msg').textContent='Saved #'+x.id).catch(show)};box.append(sel)}
-for(const o of orders)card('#orders',`${o.created_at}\n${o.name} <${o.email}>\n${o.service}\n${o.details}\n${o.extra}`)}
-$('#login').onsubmit=e=>{e.preventDefault();pw=$('#pw').value;$('#msg').textContent='';load().catch(show)};
-$('#add').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;$('#msg').textContent='Uploading…';
-try{const r=await(await api('/api/admin/assets',{method:'POST',body:new FormData(f)})).json();f.reset();fill('vec',$('#sub'));await load();$('#msg').textContent='Added #'+r.id}catch(x){show(x)}b.disabled=false};
+const fill=()=>$('#sub').replaceChildren(new Option('Choose…',''),...SUB[$('#cat').value].map(x=>new Option(x)));
+$('#cat').onchange=fill;
+const say=t=>$('#msg').textContent=t,fail=e=>say(e.message);
+async function api(p,o={}){const r=await fetch('/api/admin/'+p,{...o,headers:{Authorization:'Bearer '+pw}});if(!r.ok)throw new Error((await r.json()).error);return r}
+async function load(){list=await(await api('assets')).json();$('#panel').hidden=false;$('#login').hidden=true;draw()}
+const st=a=>a.status||'published';
+function draw(){
+for(const b of document.querySelectorAll('nav button')){const t=b.dataset.tab;b.textContent=(t=='draft'?'Uploads ':'Published ')+list.filter(a=>st(a)==t).length;b.setAttribute('aria-pressed',t==tab);b.onclick=()=>{tab=t;cur=null;draw()}}
+const g=$('#grid');g.textContent='';let day='';
+for(const a of list.filter(a=>st(a)==tab)){
+const d=(a.created_at||'').slice(0,10);if(d!=day){day=d;const h=document.createElement('h3');h.textContent=d;g.append(h)}
+const b=document.createElement('button');if(a.id==cur)b.className='sel';
+const m=document.createElement(!a.preview_type?'i':a.preview_type.startsWith('video')?'video':'img');
+if(a.preview_type){m.src='/media/'+a.id+'?v='+ver;m.muted=true;m.alt=''}else m.textContent='No preview';
+const n=document.createElement('span');n.textContent=a.title||a.file_name||'#'+a.id;b.append(m,n);b.onclick=()=>{cur=a.id;draw()};g.append(b)}
+edit()}
+function edit(){
+const a=list.find(x=>x.id==cur);f.hidden=!a;$('#none').hidden=!!a;if(!a)return;
+f.reset();for(const k of ['title','description','keywords','format','price'])f.elements[k].value=a[k]||'';
+$('#cat').value=['vid','ani'].includes(a.category)?'vid':'vec';fill();$('#sub').value=a.subcategory||'';
+$('#info').textContent=`Upload ID: ${a.id} • Resolution: ${a.resolution||'unknown'}`;
+$('#pn').textContent=a.preview_type?' (added)':' (missing)';$('#mn').textContent=': '+(a.file_name||'missing');
+$('#tog').textContent=st(a)=='draft'?'Publish':'Unpublish';$('#dl').hidden=!a.file_name;big(a.preview_type&&'/media/'+a.id+'?v='+ver,a.preview_type?.startsWith('video'))}
+function big(src,video){const box=$('#big');box.textContent='';if(!src)return;const m=document.createElement(video?'video':'img');m.src=src;if(video)m.controls=m.muted=true;else m.alt='Preview';box.append(m)}
+f.elements.preview.onchange=e=>{const x=e.target.files[0];if(x)big(URL.createObjectURL(x),x.type.startsWith('video'))};
+async function size(file){
+if(file.type.startsWith('image')){const b=await createImageBitmap(file);return b.width+' × '+b.height}
+return new Promise(ok=>{const v=document.createElement('video');v.onloadedmetadata=()=>ok(v.videoWidth+' × '+v.videoHeight);v.onerror=()=>ok('');v.src=URL.createObjectURL(file)})}
+const isPrev=x=>/^(image\/(jpeg|png|webp)|video\/(mp4|webm))$/.test(x.type);
+async function upload(files){
+const groups={};
+for(const x of files){const n=x.name.replace(/\.[^.]+$/,''),k=isPrev(x)?'preview':'master';(groups[n]||={})[k]=x}
+for(const [n,p] of Object.entries(groups)){
+say('Uploading '+n+'…');const d=new FormData();d.set('title',n);
+if(p.preview){d.set('preview',p.preview);d.set('resolution',await size(p.preview).catch(()=>''));if(p.preview.type.startsWith('video'))d.set('category','vid')}
+if(p.master)d.set('master',p.master);
+cur=(await(await api('assets',{method:'POST',body:d})).json()).id}
+tab='draft';ver=Date.now();await load();say('Uploaded')}
+$('#up').onchange=e=>{upload([...e.target.files]).catch(fail);e.target.value=''};
+for(const ev of ['dragover','dragleave','drop'])$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.toggle('on',ev=='dragover');if(ev=='drop')upload([...e.dataTransfer.files]).catch(fail)});
+f.onsubmit=async e=>{e.preventDefault();const a=list.find(x=>x.id==cur),d=new FormData(f),tog=e.submitter?.value=='toggle';
+const next=tog?(st(a)=='draft'?'published':'draft'):st(a);d.set('status',next);
+try{say('Saving…');const p=d.get('preview');if(p.size)d.set('resolution',await size(p).catch(()=>''));
+await api('assets/'+cur,{method:'POST',body:d});tab=next;ver=Date.now();await load();say('Saved')}catch(x){fail(x)}};
+$('#dl').onclick=async()=>{try{const r=await api('assets/'+cur),l=document.createElement('a');l.href=URL.createObjectURL(await r.blob());l.download=list.find(x=>x.id==cur).file_name;l.click()}catch(x){fail(x)}};
+$('#del').onclick=async()=>{if(!confirm('Delete #'+cur+' permanently?'))return;try{await api('assets/'+cur,{method:'DELETE'});cur=null;await load();say('Deleted')}catch(x){fail(x)}};
+$('#login').onsubmit=e=>{e.preventDefault();pw=$('#pw').value;say('');load().catch(fail)};
 </script></body></html>

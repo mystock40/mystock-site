@@ -38,7 +38,7 @@ nav button{background:none;color:#64748B;font-size:18px;border-radius:0;border-b
 <label>Title<input name="title"></label><label>Description<textarea name="description" rows="3"></textarea></label><label>Keywords<textarea name="keywords" rows="2"></textarea></label>
 <label>Category<select name="category" id="cat"><option value="vec">POD &amp; Vectors</option><option value="vid">Motiongraphics</option></select></label>
 <label>Subcategory<select name="subcategory" id="sub"></select></label>
-<label>File format<input name="format" placeholder="AI, EPS, SVG"></label><label>Price (USD)<input name="price" type="number" step="0.01" min="0"></label>
+<label>File format<input name="format" placeholder="AI, EPS, SVG"></label><label>Resolution (main file)<input name="resolution" placeholder="3840 × 2160"></label><label>Video duration (main file)<input name="duration" placeholder="0:30"></label><label>Price (USD)<input name="price" type="number" step="0.01" min="0"></label>
 <div class="files"><label>Watermarked preview<span id="pn"></span><input type="file" name="preview" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label><label>Master file, private<span id="mn"></span><input type="file" name="master"></label></div>
 <div class="act"><button name="do" value="save">Save</button><button name="do" value="toggle" id="tog"></button><button type="button" id="dl">Download</button><button type="button" id="del" style="background:#DC2626">Delete</button></div>
 </form></aside></div>
@@ -64,19 +64,19 @@ const n=document.createElement('span');n.textContent=a.title||a.file_name||'#'+a
 edit()}
 function edit(){
 const a=list.find(x=>x.id==cur);f.hidden=!a;$('#none').hidden=!!a;if(!a)return;
-f.reset();pend=null;for(const k of ['title','description','keywords','format','price'])f.elements[k].value=a[k]||'';
+f.reset();pend=null;for(const k of ['title','description','keywords','format','price','resolution','duration'])f.elements[k].value=a[k]||'';
 $('#cat').value=['vid','ani'].includes(a.category)?'vid':'vec';fill();$('#sub').value=a.subcategory||'';
-$('#info').textContent=`Upload ID: ${a.id} • Resolution: ${a.resolution||'unknown'}`;
+$('#info').textContent=`Upload ID: ${a.id} `;
 $('#pn').textContent=a.preview_type?' (added)':' (missing)';$('#mn').textContent=': '+(a.file_name||'missing');
 $('#tog').textContent=st(a)=='draft'?'Publish':'Unpublish';$('#dl').hidden=!a.file_name;big(a.preview_type&&'/media/'+a.id+'?v='+ver,a.preview_type?.startsWith('video'))}
 function big(src,video){const box=$('#big');box.textContent='';if(!src)return;const m=document.createElement(video?'video':'img');m.src=src;if(video)m.controls=m.muted=true;else m.alt='Preview';box.append(m)}
 let pend=null;
 const pick=x=>{pend=x;big(URL.createObjectURL(x),x.type.startsWith('video'))};
-f.elements.preview.onchange=e=>{const x=e.target.files[0];if(x&&isPrev(x))pick(x);else{e.target.value='';if(x)say('Preview must be JPG, PNG, WebP, MP4 or WebM')}};
+f.elements.preview.onchange=e=>{const x=e.target.files[0];if(x&&isPrev(x)){pick(x);if(x.type.startsWith('image'))size(x).then(r=>f.elements.resolution.value=r)}else{e.target.value='';if(x)say('Preview must be JPG, PNG, WebP, MP4 or WebM')}};
 f.elements.master.onchange=async e=>{const x=e.target.files[0],a=list.find(v=>v.id==cur);
-if(isVid(x)){try{pick(await clip(x));say('Preview ready. Press Save.')}catch(err){fail(err)}return}
+if(isVid(x)){try{f.elements.resolution.value=await size(x);f.elements.duration.value=await length(x);pick(await clip(x));say('Preview ready. Press Save.')}catch(err){fail(err)}return}
 if(!isZip(x))return;
-try{const z=await unzip(x);if(!f.elements.format.value)f.elements.format.value=formats(z.names);if(!pend&&!a.preview_type&&z.preview)pick(z.preview.type.startsWith('video')?await clip(z.preview):z.preview)}catch{say('Could not read this ZIP')}};
+try{const z=await unzip(x);if(!f.elements.format.value)f.elements.format.value=formats(z.names);if(!pend&&!a.preview_type&&z.preview)pick(z.preview.type.startsWith('video')?await clip(z.preview):z.preview);if(z.preview?.type.startsWith('video')){f.elements.resolution.value=await size(z.preview);f.elements.duration.value=await length(z.preview)}}catch{say('Could not read this ZIP')}};
 for(const box of document.querySelectorAll('.files label')){const input=box.querySelector('input');
 for(const ev of ['dragover','dragleave','drop'])box.addEventListener(ev,e=>{e.preventDefault();box.classList.toggle('on',ev=='dragover');if(ev=='drop'){const t=new DataTransfer();t.items.add(e.dataTransfer.files[0]);input.files=t.files;input.dispatchEvent(new Event('change'))}})}
 for(const ev of ['dragover','drop'])addEventListener(ev,e=>e.preventDefault());
@@ -133,6 +133,8 @@ await new Promise(ok=>{const tick=()=>{if(v.ended||v.currentTime>=8)return ok();
 rec.stop();await done;v.pause();URL.revokeObjectURL(url);
 const mime=type.split(';')[0];
 return new File(parts,'preview.'+mime.split('/')[1],{type:mime})}
+function length(file){return new Promise(ok=>{const v=document.createElement('video');v.preload='metadata';
+v.onloadedmetadata=()=>{const t=Math.round(v.duration);URL.revokeObjectURL(v.src);ok(isFinite(t)?Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):'')};v.onerror=()=>ok('');v.src=URL.createObjectURL(file)})}
 const formats=names=>[...new Set(names.map(n=>ext(n).toUpperCase()).filter(x=>['AI','EPS','SVG','JPG','PNG','MP4','MOV','WEBM'].includes(x)))].join(', ');
 const isPrev=x=>/^(image\/(jpeg|png|webp)|video\/(mp4|webm))$/.test(x.type);
 async function upload(files){
@@ -140,9 +142,9 @@ const groups={};
 for(const x of files){const n=x.name.replace(/\.[^.]+$/,''),k=isPrev(x)&&x.type.startsWith('image')?'preview':'master';(groups[n]||={})[k]=x}
 for(const [n,p] of Object.entries(groups)){
 say('Uploading '+n+'…');const d=new FormData();d.set('title',n);
-if(isZip(p.master)){const z=await unzip(p.master).catch(()=>({names:[]}));d.set('format',formats(z.names));if(!p.preview&&z.preview)p.preview=z.preview.type.startsWith('video')?await clip(z.preview):z.preview}
-if(isVid(p.master)){d.set('category','vid');d.set('format',ext(p.master.name).toUpperCase());d.set('resolution',await size(p.master).catch(()=>''));if(!p.preview){const c=await clip(p.master).catch(e=>(alert(e.message),null));if(c)d.set('preview',c)}}
-if(p.preview){d.set('resolution',await size(p.preview).catch(()=>''));if(p.preview.type.startsWith('video'))d.set('category','vid');d.set('preview',await watermark(p.preview))}
+if(isZip(p.master)){const z=await unzip(p.master).catch(()=>({names:[]}));d.set('format',formats(z.names));if(z.preview?.type.startsWith('video')){d.set('resolution',await size(z.preview));d.set('duration',await length(z.preview))}if(!p.preview&&z.preview)p.preview=z.preview.type.startsWith('video')?await clip(z.preview):z.preview}
+if(isVid(p.master)){d.set('category','vid');d.set('format',ext(p.master.name).toUpperCase());d.set('resolution',await size(p.master).catch(()=>''));d.set('duration',await length(p.master));if(!p.preview){const c=await clip(p.master).catch(e=>(alert(e.message),null));if(c)d.set('preview',c)}}
+if(p.preview){if(p.preview.type.startsWith('image')&&!isVid(p.master))d.set('resolution',await size(p.preview).catch(()=>''));if(p.preview.type.startsWith('video'))d.set('category','vid');d.set('preview',await watermark(p.preview))}
 if(p.master)d.set('master',p.master);
 cur=(await(await api('assets',{method:'POST',body:d})).json()).id}
 tab='draft';ver=Date.now();await load();say('Uploaded')}
@@ -150,7 +152,7 @@ $('#up').onchange=e=>{upload([...e.target.files]).catch(fail);e.target.value=''}
 for(const ev of ['dragover','dragleave','drop'])$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.toggle('on',ev=='dragover');if(ev=='drop')upload([...e.dataTransfer.files]).catch(fail)});
 f.onsubmit=async e=>{e.preventDefault();const a=list.find(x=>x.id==cur),d=new FormData(f),tog=e.submitter?.value=='toggle';
 const next=tog?(st(a)=='draft'?'published':'draft'):st(a);d.set('status',next);
-try{say('Saving…');if(pend){d.set('resolution',await size(pend).catch(()=>''));d.set('preview',await watermark(pend))}
+try{say('Saving…');if(pend){d.set('preview',await watermark(pend))}
 await api('assets/'+cur,{method:'POST',body:d});tab=next;ver=Date.now();await load();say('Saved')}catch(x){fail(x)}};
 $('#dl').onclick=async()=>{try{const r=await api('assets/'+cur),l=document.createElement('a');l.href=URL.createObjectURL(await r.blob());l.download=list.find(x=>x.id==cur).file_name;l.click()}catch(x){fail(x)}};
 $('#del').onclick=async()=>{if(!confirm('Delete #'+cur+' permanently?'))return;try{await api('assets/'+cur,{method:'DELETE'});cur=null;await load();say('Deleted')}catch(x){fail(x)}};

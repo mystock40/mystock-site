@@ -29,7 +29,7 @@ export default {
       if (path.startsWith("/api/") || path === "/sitemap.xml" || path.startsWith("/media/")) await setup(env.DB);
 
       if (path === "/api/assets" && m === "GET") {
-        const { results } = await env.DB.prepare("SELECT id,title,description,keywords,category,format,price,preview_type,subcategory FROM assets WHERE status='published' ORDER BY id DESC").all();
+        const { results } = await env.DB.prepare("SELECT id,title,description,keywords,category,format,price,preview_type,subcategory,resolution,created_at FROM assets WHERE status='published' ORDER BY id DESC").all();
         return json(results);
       }
 

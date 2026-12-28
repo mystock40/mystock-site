@@ -108,6 +108,20 @@ header nav{overflow:visible;margin:0 0 0 auto;font-size:17px;align-items:center;
 .tile{text-align:left;color:var(--ink);font-size:18px;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:16px}.tile svg{width:100%;height:110px;margin-bottom:12px;border-radius:10px}
 .split{display:grid;gap:40px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:center}.split li{margin:14px 0;font-size:18px;font-weight:600}.split svg{width:100%;margin-bottom:16px}
 dialog{width:min(720px,94vw)}dialog video,dialog img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:10px}
+#list,.sim{display:grid;gap:22px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.pv{display:block;position:relative;width:100%;aspect-ratio:1/1;height:auto;padding:0;background:#F1F5F9;border-radius:10px;overflow:hidden}.pv::after{display:none}
+.pv img,.pv video{width:100%;height:100%;object-fit:contain}
+.pv span{position:absolute;inset:auto 0 0;padding:34px 12px 10px;background:linear-gradient(transparent,#0F172Acc);color:#fff;font-size:13px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s}.pv:hover span,.pv:focus-visible span{opacity:1}
+.asset small{display:block;margin:10px 0 4px}
+.dt{display:grid;gap:24px;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);align-items:start}
+.view{background:#F1F5F9;border-radius:14px;overflow:hidden}.view img,.view video{display:block;width:100%;max-height:560px;object-fit:contain}
+.meta{display:flex;gap:40px;margin:18px 0}.meta small,.info small{display:block;color:var(--mut)}
+.info{display:grid;gap:10px;font-size:14px}.wide{width:100%;margin-top:10px}.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:400;padding:6px 12px}
+.who{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;font-weight:600}.who i{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--ind),var(--pink));color:#fff;display:grid;place-items:center;font-style:normal}
+#detail h2{margin:34px 0 14px;font-size:22px}
+@media(max-width:1000px){#list,.sim{grid-template-columns:repeat(2,minmax(0,1fr))}.dt{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){#list{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body><header><div class="w"><a class="logo" href="#home"><b>Use</b><b>My</b><b>Stock</b></a>
 <nav><a href="#home">Home</a><span class="dd"><button>POD & Vectors ▾</button><div><button data-g="vec">All POD & Vectors</button><button data-g="vec" data-s="POD related">POD related</button><button data-g="vec" data-s="Clipart & illustration">Clipart & illustration</button><button data-g="vec" data-s="Backgrounds/Textures">Backgrounds/Textures</button><button data-g="vec" data-s="Signs/Symbols">Signs/Symbols</button><button data-g="vec" data-s="Business/Finance">Business/Finance</button><button data-g="vec" data-s="Holidays">Holidays</button><button data-g="vec" data-s="Template & Print">Template & Print</button></div></span><span class="dd"><button>Motiongraphics ▾</button><div><button data-g="vid">All Motiongraphics</button><button data-g="vid" data-s="Backgrounds/Textures">Backgrounds/Textures</button><button data-g="vid" data-s="Holidays concept">Holidays concept</button><button data-g="vid" data-s="Technology">Technology</button><button data-g="vid" data-s="Business/Finance">Business/Finance</button><button data-g="vid" data-s="Abstract">Abstract</button><button data-g="vid" data-s="Religion">Religion</button><button data-g="vid" data-s="Animated art">Animated art</button><button data-g="vid" data-s="Text animation">Text animation</button></div></span><a href="#contact">Contact</a></nav>
@@ -144,6 +158,7 @@ dialog{width:min(720px,94vw)}dialog video,dialog img{width:100%;aspect-ratio:16/
 <button class="w-btn" data-order>Start a Custom Order →</button>
 </div></section>
 </main>
+<div id="detail" hidden></div>
 <div id="order" hidden>
 <div class="oh"><div class="w"><h1>Custom Design &amp; Animation Service</h1><p>Need a vector, POD artwork, print template or animation made for your brand? Tell us about your project. Prices start at $5.</p></div></div>
 <section class="w">
@@ -195,33 +210,55 @@ const grp=a=>['vid','ani'].includes(a.category)?'vid':'vec';
 const gn=a=>grp(a)=='vid'?'Motiongraphics':'POD & Vectors';
 const isV=a=>a.preview_type.startsWith('video');
 const media=(a,x)=>isV(a)?`<video src="/media/${+a.id}#t=0.1" muted loop playsinline preload="metadata" ${x}></video>`:`<img src="/media/${+a.id}" alt="${esc(a.title)}" loading="lazy">`;
+const tile=a=>`<button class="pv" data-id="${+a.id}" aria-label="View ${esc(a.title)}" title="${esc(a.title)}">${media(a,'')}<span>${esc(a.title)}</span></button>`;
+const card=a=>`<article class="card asset">${tile(a)}<small>ID: #${+a.id} • ${esc(a.format)}</small><div class="row"><span class="price">$${(+a.price).toFixed(2)}</span><button data-id="${+a.id}" data-buy="1">Buy Now</button></div></article>`;
+function detail(a){
+const words=String(a.keywords||'').split(',').map(x=>x.trim()).filter(Boolean);
+const sim=A.filter(x=>x.id!=a.id&&grp(x)==grp(a)).sort((x,y)=>(y.subcategory==a.subcategory)-(x.subcategory==a.subcategory)).slice(0,8);
+const date=a.created_at?new Date(a.created_at.replace(' ','T')+'Z').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'2-digit'}):'—';
+$('#detail').innerHTML=`<section class="w"><div class="dt"><div><div class="view">${media(a,'controls')}</div>
+<div class="meta"><div><small>Resolution</small>${esc(a.resolution||'—')}</div><div><small>File type</small>${esc(a.format)}</div></div></div>
+<div class="info"><div class="card"><small>One-time purchase</small><div class="price">$${(+a.price).toFixed(2)}</div><button class="wide" id="buy">Buy Now</button><button class="wide ghost" id="dl">Download</button><p id="note" role="status"></p></div>
+<div class="card info"><b>Image details</b><div>Asset ID: <b>${+a.id}</b> <button class="ghost" id="copy" data-n="${+a.id}" style="padding:2px 10px">Copy</button></div>
+<div>${esc(a.title)}</div>${a.description?`<details><summary>See more</summary><p>${esc(a.description)}</p></details>`:''}
+<div><small>Upload date</small>${date}</div><div><small>Category</small>${gn(a)}${a.subcategory?' › '+esc(a.subcategory):''}</div>
+<div><small>License</small>Royalty-free commercial license</div><div class="who"><i>A</i>Admin</div></div></div></div>
+${words.length?`<h2>Keywords</h2><div class="chips">${words.map(x=>`<button data-kw="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
+${sim.length?`<h2>Similar assets</h2><div class="sim">${sim.map(tile).join('')}</div>`:''}</section>`}
 function draw(){
 const q=$('#q').value.trim().toLowerCase();
 $('#tabs').innerHTML=Object.entries(TABS).map(([x,v])=>`<button data-tab="${x}" aria-pressed="${x==k&&!g&&!s}">${v[0]}</button>`).join('');
 const L=A.filter(a=>TABS[k][1](a)&&(!g||grp(a)==g)&&(!s||a.subcategory==s)&&[a.id,a.title,a.keywords,a.format,a.subcategory].join(' ').toLowerCase().includes(q));
-$('#list').innerHTML=L.map(a=>`<article class="card asset"><button class="pv" data-id="${+a.id}" aria-label="View ${esc(a.title)}">${media(a,'')}${isV(a)?'<b>4K VIDEO</b>':''}</button><h3>${esc(a.title)}</h3><small>ID: #${+a.id} • ${esc(a.format)}</small><div class="row"><span class="price">$${(+a.price).toFixed(2)}</span><button data-id="${+a.id}">Buy Now</button></div></article>`).join('')||'<p class="mut">No assets here yet.</p>';
+$('#list').innerHTML=L.map(card).join('')||'<p class="mut">No assets here yet.</p>';
 }
 function show(h){$('#m').innerHTML=h;d.showModal()}
 d.addEventListener('close',()=>$('#m').innerHTML='');
 $('.x').onclick=()=>d.close();
-for(const [ev,play] of [['mouseover',1],['mouseout',0]])$('#list').addEventListener(ev,e=>{const p=e.target.closest('.pv'),v=p&&p.querySelector('video');if(v&&!p.contains(e.relatedTarget))play?v.play().catch(()=>{}):v.pause()});
+for(const [ev,play] of [['mouseover',1],['mouseout',0]])document.addEventListener(ev,e=>{const p=e.target.closest('.pv'),v=p&&p.querySelector('video');if(v&&!p.contains(e.relatedTarget))play?v.play().catch(()=>{}):v.pause()});
 document.addEventListener('click',e=>{
-const t=e.target.closest('[data-g],[data-tab],[data-order],[data-id],[data-page],[data-chat],#buy');if(!t)return;
+const t=e.target.closest('[data-g],[data-tab],[data-order],[data-id],[data-kw],[data-page],[data-chat],#buy,#dl,#copy');if(!t)return;
 if(t.dataset.chat){e.preventDefault();const w=t.dataset.chat=='wa',id=w?WA:FB;if(id)window.open((w?'https://wa.me/':'https://m.me/')+id,'_blank','noopener');else show('<p>This chat link has not been added yet.</p>')}
 else if(t.id=='buy')$('#note').textContent='Online payment is not available yet. Please contact us to buy this item.';
+else if(t.id=='dl')$('#note').textContent='Download becomes available after payment.';
+else if(t.id=='copy')navigator.clipboard?.writeText(t.dataset.n).then(()=>t.textContent='Copied').catch(()=>{});
+else if('kw' in t.dataset){k='all';g=s='';$('#q').value=t.dataset.kw;history.pushState('',document.title,location.pathname);route();draw();$('#assets').scrollIntoView()}
 else if('order' in t.dataset)location.hash='custom-order';
 else if(t.dataset.tab){k=t.dataset.tab;g=s='';draw()}
 else if('g' in t.dataset){e.preventDefault();k='all';g=t.dataset.g;s=t.dataset.s||'';$('#q').value='';t.blur();if(location.hash)history.pushState('',document.title,location.pathname);route();draw();$('#assets').scrollIntoView()}
-else if(t.dataset.id){const a=A.find(x=>x.id==t.dataset.id);show(`${media(a,'controls autoplay')}<h3>${esc(a.title)}</h3><p>Asset ID: #${+a.id} • ${esc(a.format)}</p><p class="mut">${gn(a)}${a.subcategory?' › '+esc(a.subcategory):''}</p><p>${esc(a.description)}</p><p class="mut">Royalty-free commercial license included.</p><div class="row"><span class="price">$${(+a.price).toFixed(2)}</span><button id="buy">Buy Now</button></div><p id="note" role="status"></p>`)}
+else if(t.dataset.id){location.hash='asset-'+t.dataset.id;route();if(t.dataset.buy)$('#buy')?.click()}
 else show(`<h3>${esc(t.dataset.page)}</h3><p class="mut">This page or link has not been added yet.</p>`);
 });
 function est(){const v=Math.round($('#sv').value*$('#cx').value*$('#sp').value);$('#es').textContent='$'+v+' – $'+v*2}
 $('#of').addEventListener('input',est);est();
-function route(){const h=location.hash.slice(1),o=h=='custom-order';$('#order').hidden=!o;$('main').hidden=o;if(o)scrollTo(0,0);else if(h)document.getElementById(h)?.scrollIntoView()}
+let shown='';
+function route(){const h=location.hash.slice(1),o=h=='custom-order',m=/^asset-(\d+)$/.exec(h),a=m&&A.find(x=>x.id==m[1]);
+$('#order').hidden=!o;$('#detail').hidden=!a;$('main').hidden=o||!!a;
+if(!a){$('#detail').innerHTML='';shown=''}else if(shown!=h){shown=h;detail(a);scrollTo(0,0)}
+if(o)scrollTo(0,0);else if(h&&!a)document.getElementById(h)?.scrollIntoView()}
 addEventListener('hashchange',route);route();
 $('#sf').onsubmit=e=>{e.preventDefault();g=s='';k='all';draw();$('#assets').scrollIntoView()};
 $('#of').onsubmit=e=>{e.preventDefault();const o=e.target,x=[...o.querySelectorAll('input,select,textarea')].map(n=>n.tagName=='SELECT'?n.selectedOptions[0].text:n.value);
 $('#ok').textContent='Sending…';
 fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:x[0],email:x[1],service:x[2],details:x[8],extra:`${x[3]}, ${x[4]}, deadline: ${x[5]||'-'}, budget: ${x[6]}, link: ${x[7]||'-'}, estimate: ${$('#es').textContent}`})}).then(r=>{if(!r.ok)throw 0;o.reset();est();$('#ok').textContent='Request received. We will reply by email.'}).catch(()=>$('#ok').textContent='Could not send. Please try again.')};
-fetch('/api/assets').then(r=>r.ok?r.json():Promise.reject()).then(L=>{A=L;const a=L.find(x=>x.id==new URLSearchParams(location.search).get('asset'));if(a)$('#q').value=a.title;draw()}).catch(()=>$('#list').textContent='Could not load assets. Please refresh.');
+fetch('/api/assets').then(r=>r.ok?r.json():Promise.reject()).then(L=>{A=L;draw();const n=new URLSearchParams(location.search).get('asset');if(n&&!location.hash)location.hash='asset-'+n;route()}).catch(()=>$('#list').textContent='Could not load assets. Please refresh.');
 </script></body></html>

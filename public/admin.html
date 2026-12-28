@@ -1,30 +1,38 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>UseMyStock Admin</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#fff;color:#111}[hidden]{display:none!important}
-h1{margin:0;padding:16px;text-align:center;background:#FDDBA9;font-size:26px}
-input,textarea,select,button{font:inherit;padding:9px;border-radius:8px;border:1px solid #9bb88a}input,textarea,select{width:100%;background:#D5EBC5;margin:3px 0 10px}
-button{cursor:pointer;background:#4F46E5;color:#fff;border:0}
-#login{max-width:320px;margin:40px auto;padding:0 16px}
-#panel{display:grid;grid-template-columns:1fr 360px;min-height:80vh}main{padding:16px;min-width:0}aside{border-left:1px solid #ccc;padding:16px}
-@media(max-width:800px){#panel{grid-template-columns:1fr}aside{border:0;border-top:1px solid #ccc}}
-nav button{background:none;color:#111;font-size:22px;border-radius:0;border-bottom:3px solid transparent;margin-right:16px}nav button[aria-pressed=true]{border-color:#111}
-#drop{display:block;text-align:center;border:2px dashed #555;border-radius:14px;padding:22px;margin:16px 0;cursor:pointer}#drop.on{background:#EEF2FF}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}#grid h3{grid-column:1/-1;margin:10px 0 0;font-size:13px;color:#666}
-#grid button{background:#fff;color:#111;border:1px solid #ddd;padding:6px;min-width:0}#grid button.sel{outline:3px solid #4F46E5}
-#grid img,#grid video,#grid i{display:grid;place-items:center;width:100%;height:90px;object-fit:contain;font-style:normal;color:#888}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#F1F5F9;color:#0F172A}[hidden]{display:none!important}
+h1{margin:0;padding:16px;text-align:center;background:#1E1B4B;color:#fff;font-size:22px}
+input,textarea,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #CBD5E1;max-width:100%}
+input,textarea,select{display:block;width:100%;background:#fff;color:#0F172A;margin:5px 0 14px}textarea{resize:none}
+input:focus,textarea:focus,select:focus{outline:2px solid #6366F1;border-color:transparent}
+label{display:block;font-size:13px;font-weight:600;color:#334155}
+button{cursor:pointer;background:#4F46E5;color:#fff;border:0;font-weight:600}
+#login{max-width:320px;margin:40px auto;padding:0 16px}#msg{min-height:20px;margin:8px;text-align:center}
+#panel{display:grid;grid-template-columns:minmax(0,1fr) 16px var(--side,380px);padding:0 16px 16px;align-items:start}
+main,aside{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px;min-width:0}
+aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;overflow-x:hidden}
+@media(max-width:800px){#panel{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none}}
+nav button{background:none;color:#64748B;font-size:18px;border-radius:0;border-bottom:3px solid transparent;margin-right:12px}nav button[aria-pressed=true]{color:#4F46E5;border-color:#4F46E5}
+#drop{text-align:center;border:2px dashed #A5B4FC;background:#EEF2FF;border-radius:14px;padding:24px;margin:14px 0;cursor:pointer}.on{outline:3px solid #6366F1}
+#mark{display:inline;width:auto;margin:0 6px 0 0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}#grid h3{grid-column:1/-1;margin:10px 0 0;font-size:13px;color:#64748B}
+#grid button{background:#fff;color:#0F172A;border:1px solid #E2E8F0;padding:6px;min-width:0;font-weight:400}#grid button.sel{outline:3px solid #4F46E5}
+#grid img,#grid video,#grid i{display:grid;place-items:center;width:100%;height:100px;object-fit:contain;font-style:normal;color:#94A3B8}
 #grid span{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.box{background:#D5EBC5;border-radius:8px;padding:10px;margin-bottom:12px}
-.files{display:grid;grid-template-columns:1fr 1fr;gap:10px}.files label{display:block;background:#F79E80;border-radius:10px;padding:10px;font-size:12px;overflow-wrap:anywhere;min-width:0}.files input{background:#fff;font-size:11px}
-.act{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-#big{margin-bottom:12px}#big img,#big video{display:block;width:100%;max-height:240px;object-fit:contain;background:#eee;border-radius:10px}
+.box{background:#EEF2FF;color:#3730A3;border-radius:8px;padding:10px;margin-bottom:12px;font-size:14px}
+#big{margin-bottom:12px}#big img,#big video{display:block;width:100%;max-height:220px;object-fit:contain;background:#F8FAFC;border-radius:10px}
+.files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.files label{border:2px dashed #CBD5E1;background:#F8FAFC;border-radius:10px;padding:10px;font-size:12px;overflow-wrap:anywhere}.files input{font-size:11px;padding:4px;margin:8px 0 0}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+#split{align-self:stretch;cursor:col-resize;touch-action:none;display:grid;justify-content:center}#split::before{content:"";width:4px;border-radius:4px;background:#CBD5E1}#split:hover::before,#split:focus::before{background:#6366F1}
+@media(max-width:800px){#split{height:16px}#split::before{display:none}}
 </style></head><body>
 <h1>UseMyStock Admin Panel</h1>
 <form id="login"><input type="password" id="pw" placeholder="Admin password" required><button>Log in</button></form>
 <p id="msg" role="status" style="text-align:center"></p>
 <div id="panel" hidden><main>
 <nav><button data-tab="draft"></button><button data-tab="published"></button></nav>
-<label id="drop">⬆<br><b>Upload file</b><br><small>Drag &amp; drop or browse. Preview and master with the same file name are paired.</small><input id="up" type="file" multiple hidden></label>
-<div id="grid"></div></main>
+<label id="drop">⬆<br><b>Upload file</b><br><small>Drag &amp; drop or browse. A ZIP with a JPG or PNG inside gets its preview automatically.</small><input id="up" type="file" multiple hidden></label>
+<label><input type="checkbox" id="mark" checked>Add watermark to image previews automatically</label><div id="grid"></div></main><div id="split" role="separator" aria-orientation="vertical" aria-label="Resize side panel" tabindex="0"></div>
 <aside><p id="none">Upload a file or select one to edit it.</p>
 <form id="edit" hidden><div class="box" id="info"></div><div id="big"></div>
 <label>Title<input name="title"></label><label>Description<textarea name="description" rows="3"></textarea></label><label>Keywords<textarea name="keywords" rows="2"></textarea></label>
@@ -56,23 +64,63 @@ const n=document.createElement('span');n.textContent=a.title||a.file_name||'#'+a
 edit()}
 function edit(){
 const a=list.find(x=>x.id==cur);f.hidden=!a;$('#none').hidden=!!a;if(!a)return;
-f.reset();for(const k of ['title','description','keywords','format','price'])f.elements[k].value=a[k]||'';
+f.reset();pend=null;for(const k of ['title','description','keywords','format','price'])f.elements[k].value=a[k]||'';
 $('#cat').value=['vid','ani'].includes(a.category)?'vid':'vec';fill();$('#sub').value=a.subcategory||'';
 $('#info').textContent=`Upload ID: ${a.id} • Resolution: ${a.resolution||'unknown'}`;
 $('#pn').textContent=a.preview_type?' (added)':' (missing)';$('#mn').textContent=': '+(a.file_name||'missing');
 $('#tog').textContent=st(a)=='draft'?'Publish':'Unpublish';$('#dl').hidden=!a.file_name;big(a.preview_type&&'/media/'+a.id+'?v='+ver,a.preview_type?.startsWith('video'))}
 function big(src,video){const box=$('#big');box.textContent='';if(!src)return;const m=document.createElement(video?'video':'img');m.src=src;if(video)m.controls=m.muted=true;else m.alt='Preview';box.append(m)}
-f.elements.preview.onchange=e=>{const x=e.target.files[0];if(x)big(URL.createObjectURL(x),x.type.startsWith('video'))};
+let pend=null;
+const pick=x=>{pend=x;big(URL.createObjectURL(x),x.type.startsWith('video'))};
+f.elements.preview.onchange=e=>{const x=e.target.files[0];if(x&&isPrev(x))pick(x);else{e.target.value='';if(x)say('Preview must be JPG, PNG, WebP, MP4 or WebM')}};
+f.elements.master.onchange=async e=>{const x=e.target.files[0],a=list.find(v=>v.id==cur);if(!isZip(x))return;
+try{const z=await unzip(x);if(!f.elements.format.value)f.elements.format.value=formats(z.names);if(!pend&&!a.preview_type&&z.preview)pick(z.preview)}catch{say('Could not read this ZIP')}};
+for(const box of document.querySelectorAll('.files label')){const input=box.querySelector('input');
+for(const ev of ['dragover','dragleave','drop'])box.addEventListener(ev,e=>{e.preventDefault();box.classList.toggle('on',ev=='dragover');if(ev=='drop'){const t=new DataTransfer();t.items.add(e.dataTransfer.files[0]);input.files=t.files;input.dispatchEvent(new Event('change'))}})}
+for(const ev of ['dragover','drop'])addEventListener(ev,e=>e.preventDefault());
 async function size(file){
 if(file.type.startsWith('image')){const b=await createImageBitmap(file);return b.width+' × '+b.height}
 return new Promise(ok=>{const v=document.createElement('video');v.onloadedmetadata=()=>ok(v.videoWidth+' × '+v.videoHeight);v.onerror=()=>ok('');v.src=URL.createObjectURL(file)})}
+const EXT={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',mp4:'video/mp4',webm:'video/webm'};
+const ext=n=>n.split('.').pop().toLowerCase();
+const isZip=x=>x&&ext(x.name)=='zip';
+// Reads a ZIP: returns the file list and the first image (or video) as a preview
+async function unzip(zip){
+const buf=await zip.arrayBuffer(),v=new DataView(buf);let e=buf.byteLength-22;
+while(e>=0&&v.getUint32(e,true)!=0x06054b50)e--;
+if(e<0)return{names:[]};
+let p=v.getUint32(e+16,true);const items=[];
+for(let n=v.getUint16(e+10,true);n>0;n--){
+const len=v.getUint16(p+28,true),name=new TextDecoder().decode(new Uint8Array(buf,p+46,len));
+if(!/(^|\/)(__MACOSX|\._)/.test(name))items.push({name,method:v.getUint16(p+10,true),size:v.getUint32(p+20,true),at:v.getUint32(p+42,true)});
+p+=46+len+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+const names=items.map(x=>x.name),hit=items.find(x=>EXT[ext(x.name)]?.startsWith('image'))||items.find(x=>EXT[ext(x.name)]);
+if(!hit)return{names};
+const start=hit.at+30+v.getUint16(hit.at+26,true)+v.getUint16(hit.at+28,true);
+let data=new Blob([buf.slice(start,start+hit.size)]);
+if(hit.method==8)data=await new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+else if(hit.method!=0)return{names};
+return{names,preview:new File([data],hit.name.split('/').pop(),{type:EXT[ext(hit.name)]})}}
+// Shrinks an image to 1200px and tiles the watermark on it
+async function watermark(file){
+if(!file.type.startsWith('image')||!$('#mark').checked)return file;
+const img=await createImageBitmap(file),k=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement('canvas');
+const w=c.width=Math.round(img.width*k),h=c.height=Math.round(img.height*k),x=c.getContext('2d');
+x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+const s=Math.max(14,Math.round(w/18));x.font='bold '+s+'px sans-serif';x.fillStyle='rgba(255,255,255,.55)';x.strokeStyle='rgba(0,0,0,.3)';
+x.translate(w/2,h/2);x.rotate(-Math.PI/6);const r=Math.hypot(w,h)/2;
+for(let y=-r;y<r;y+=s*3.5)for(let z=-r;z<r;z+=s*9){x.strokeText('UseMyStock',z,y);x.fillText('UseMyStock',z,y)}
+const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));
+return new File([blob],'preview.jpg',{type:'image/jpeg'})}
+const formats=names=>[...new Set(names.map(n=>ext(n).toUpperCase()).filter(x=>['AI','EPS','SVG','JPG','PNG','MP4','MOV','WEBM'].includes(x)))].join(', ');
 const isPrev=x=>/^(image\/(jpeg|png|webp)|video\/(mp4|webm))$/.test(x.type);
 async function upload(files){
 const groups={};
 for(const x of files){const n=x.name.replace(/\.[^.]+$/,''),k=isPrev(x)?'preview':'master';(groups[n]||={})[k]=x}
 for(const [n,p] of Object.entries(groups)){
 say('Uploading '+n+'…');const d=new FormData();d.set('title',n);
-if(p.preview){d.set('preview',p.preview);d.set('resolution',await size(p.preview).catch(()=>''));if(p.preview.type.startsWith('video'))d.set('category','vid')}
+if(isZip(p.master)){const z=await unzip(p.master).catch(()=>({names:[]}));p.preview||=z.preview;d.set('format',formats(z.names))}
+if(p.preview){d.set('resolution',await size(p.preview).catch(()=>''));if(p.preview.type.startsWith('video'))d.set('category','vid');d.set('preview',await watermark(p.preview))}
 if(p.master)d.set('master',p.master);
 cur=(await(await api('assets',{method:'POST',body:d})).json()).id}
 tab='draft';ver=Date.now();await load();say('Uploaded')}
@@ -80,9 +128,15 @@ $('#up').onchange=e=>{upload([...e.target.files]).catch(fail);e.target.value=''}
 for(const ev of ['dragover','dragleave','drop'])$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.toggle('on',ev=='dragover');if(ev=='drop')upload([...e.dataTransfer.files]).catch(fail)});
 f.onsubmit=async e=>{e.preventDefault();const a=list.find(x=>x.id==cur),d=new FormData(f),tog=e.submitter?.value=='toggle';
 const next=tog?(st(a)=='draft'?'published':'draft'):st(a);d.set('status',next);
-try{say('Saving…');const p=d.get('preview');if(p.size)d.set('resolution',await size(p).catch(()=>''));
+try{say('Saving…');if(pend){d.set('resolution',await size(pend).catch(()=>''));d.set('preview',await watermark(pend))}
 await api('assets/'+cur,{method:'POST',body:d});tab=next;ver=Date.now();await load();say('Saved')}catch(x){fail(x)}};
 $('#dl').onclick=async()=>{try{const r=await api('assets/'+cur),l=document.createElement('a');l.href=URL.createObjectURL(await r.blob());l.download=list.find(x=>x.id==cur).file_name;l.click()}catch(x){fail(x)}};
 $('#del').onclick=async()=>{if(!confirm('Delete #'+cur+' permanently?'))return;try{await api('assets/'+cur,{method:'DELETE'});cur=null;await load();say('Deleted')}catch(x){fail(x)}};
+const sp=$('#split');let side=380;
+function wide(w){side=Math.max(300,Math.min(w,innerWidth-340,800));$('#panel').style.setProperty('--side',side+'px');try{localStorage.setItem('side',side)}catch{}}
+try{const w=+localStorage.getItem('side');if(w)wide(w)}catch{}
+sp.onpointerdown=e=>{e.preventDefault();sp.setPointerCapture(e.pointerId)};
+sp.onpointermove=e=>{if(sp.hasPointerCapture(e.pointerId))wide($('#panel').getBoundingClientRect().right-16-e.clientX)};
+sp.onkeydown=e=>{const d={ArrowLeft:20,ArrowRight:-20}[e.key];if(d)wide(side+d)};
 $('#login').onsubmit=e=>{e.preventDefault();pw=$('#pw').value;say('');load().catch(fail)};
 </script></body></html>

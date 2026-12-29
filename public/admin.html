@@ -25,18 +25,19 @@ nav button{background:none;color:#64748B;font-size:18px;border-radius:0;border-b
 .act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 #split{align-self:stretch;cursor:col-resize;touch-action:none;display:grid;justify-content:center}#split::before{content:"";width:4px;border-radius:4px;background:#CBD5E1}#split:hover::before,#split:focus::before{background:#6366F1}
 @media(max-width:800px){#split{height:16px}#split::before{display:none}}
+#msgs article{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #E2E8F0;border-radius:10px;padding:12px;margin:10px 0}
 </style></head><body>
 <h1>UseMyStock Admin Panel</h1>
 <form id="login"><input type="password" id="pw" placeholder="Admin password" required><button>Log in</button></form>
 <p id="msg" role="status" style="text-align:center"></p>
 <div id="panel" hidden><main>
-<nav><button data-tab="draft"></button><button data-tab="published"></button></nav>
+<nav><button data-tab="draft"></button><button data-tab="published"></button><button data-tab="messages"></button></nav><div id="msgs" hidden></div>
 <label id="drop">⬆<br><b>Upload file</b><br><small>Drag &amp; drop or browse. A ZIP with a JPG or PNG inside gets its preview automatically.</small><input id="up" type="file" multiple hidden></label>
 <label><input type="checkbox" id="mark" checked>Add watermark to image previews automatically</label><div id="grid"></div></main><div id="split" role="separator" aria-orientation="vertical" aria-label="Resize side panel" tabindex="0"></div>
 <aside><p id="none">Upload a file or select one to edit it.</p>
 <form id="edit" hidden><div class="box" id="info"></div><div id="big"></div>
 <label>Title<input name="title"></label><label>Description<textarea name="description" rows="3"></textarea></label><label>Keywords<textarea name="keywords" rows="2"></textarea></label>
-<label>Category<select name="category" id="cat"><option value="vec">POD &amp; Vectors</option><option value="vid">Motiongraphics</option></select></label>
+<label>Category<select name="category" id="cat"><option value="vec">POD &amp; Vectors</option><option value="vid">Motion Graphics</option></select></label>
 <label>Subcategory<select name="subcategory" id="sub"></select></label>
 <label>File format<input name="format" placeholder="AI, EPS, SVG"></label><label>Resolution (main file)<input name="resolution" placeholder="3840 × 2160"></label><label>Video duration (main file)<input name="duration" placeholder="0:30"></label><label>Price (USD)<input name="price" type="number" step="0.01" min="0"></label>
 <div class="files"><label>Watermarked preview<span id="pn"></span><input type="file" name="preview" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label><label>Master file, private<span id="mn"></span><input type="file" name="master"></label></div>
@@ -44,16 +45,19 @@ nav button{background:none;color:#64748B;font-size:18px;border-radius:0;border-b
 </form></aside></div>
 <script>
 const $=s=>document.querySelector(s),f=$('#edit');
-let pw='',list=[],tab='draft',cur=null,ver=Date.now();
+let pw='',inbox=[],list=[],tab='draft',cur=null,ver=Date.now();
 const SUB={vec:['POD related', 'Clipart & illustration', 'Backgrounds/Textures', 'Signs/Symbols', 'Business/Finance', 'Holidays', 'Template & Print'],vid:['Backgrounds/Textures', 'Holidays concept', 'Technology', 'Business/Finance', 'Abstract', 'Religion', 'Animated art', 'Text animation']};
 const fill=()=>$('#sub').replaceChildren(new Option('Choose…',''),...SUB[$('#cat').value].map(x=>new Option(x)));
 $('#cat').onchange=fill;
 const say=t=>$('#msg').textContent=t,fail=e=>say(e.message);
 async function api(p,o={}){const r=await fetch('/api/admin/'+p,{...o,headers:{Authorization:'Bearer '+pw}});if(!r.ok)throw new Error((await r.json()).error);return r}
-async function load(){list=await(await api('assets')).json();$('#panel').hidden=false;$('#login').hidden=true;draw()}
+async function load(){list=await(await api('assets')).json();inbox=await(await api('orders')).json();$('#panel').hidden=false;$('#login').hidden=true;draw()}
 const st=a=>a.status||'published';
 function draw(){
-for(const b of document.querySelectorAll('nav button')){const t=b.dataset.tab;b.textContent=(t=='draft'?'Uploads ':'Published ')+list.filter(a=>st(a)==t).length;b.setAttribute('aria-pressed',t==tab);b.onclick=()=>{tab=t;cur=null;draw()}}
+for(const b of document.querySelectorAll('nav button')){const t=b.dataset.tab;b.textContent=t=='messages'?'Messages '+inbox.length:(t=='draft'?'Uploads ':'Published ')+list.filter(a=>st(a)==t).length;b.setAttribute('aria-pressed',t==tab);b.onclick=()=>{tab=t;cur=null;draw()}}
+const msgs=tab=='messages',box=$('#msgs');box.hidden=!msgs;$('#drop').hidden=$('#grid').hidden=msgs;$('#mark').parentElement.hidden=msgs;
+box.textContent=msgs&&!inbox.length?'No messages yet.':'';
+if(msgs)for(const o of inbox){const m=document.createElement('article');m.textContent=[o.created_at,o.name+' <'+o.email+'>',o.service,o.details,o.extra].filter(Boolean).join('\n');box.append(m)}
 const g=$('#grid');g.textContent='';let day='';
 for(const a of list.filter(a=>st(a)==tab)){
 const d=(a.created_at||'').slice(0,10);if(d!=day){day=d;const h=document.createElement('h3');h.textContent=d;g.append(h)}
@@ -115,21 +119,21 @@ for(let y=-r;y<r;y+=s*3.5)for(let z=-r;z<r;z+=s*9){x.strokeText('UseMyStock',z,y
 const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));
 return new File([blob],'preview.jpg',{type:'image/jpeg'})}
 const isVid=x=>x&&['mp4','mov','webm','m4v'].includes(ext(x.name));
-// Records a small, silent, watermarked clip from the first 8 seconds of a video
+// Records a small, silent, watermarked copy of the whole video (plays in real time)
 async function clip(file){
-say('Making video preview… keep this tab open');
+say('Making video preview… this takes as long as the video. Keep this tab visible.');
 const v=document.createElement('video');v.muted=v.playsInline=true;v.preload='auto';
 const url=URL.createObjectURL(file);
 await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('This browser cannot read the video. Use an H.264 MP4, or add a preview yourself.'));v.src=url});
-const k=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
+const k=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
 const w=c.width=2*Math.round(v.videoWidth*k/2),h=c.height=2*Math.round(v.videoHeight*k/2),x=c.getContext('2d'),s=Math.max(14,Math.round(w/16));
 const paint=()=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.drawImage(v,0,0,w,h);x.save();x.font='bold '+s+'px sans-serif';x.textAlign='center';x.fillStyle='rgba(255,255,255,.55)';x.strokeStyle='rgba(0,0,0,.35)';x.translate(w/2,h/2);x.rotate(-Math.PI/9);
 for(const y of [-h/3,0,h/3]){x.strokeText('UseMyStock    UseMyStock',0,y);x.fillText('UseMyStock    UseMyStock',0,y)}x.restore()};
 const type=['video/mp4;codecs=avc1','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-const rec=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:900000}),parts=[];
+const rec=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:Math.min(900000,Math.floor(160e6/(isFinite(v.duration)&&v.duration||60)))}),parts=[];
 rec.ondataavailable=e=>parts.push(e.data);const done=new Promise(ok=>rec.onstop=ok);
 paint();await v.play();rec.start();
-await new Promise(ok=>{const tick=()=>{if(v.ended||v.currentTime>=8)return ok();paint();requestAnimationFrame(tick)};tick()});
+await new Promise(ok=>{const tick=()=>{if(v.ended)return ok();paint();if(isFinite(v.duration))say('Making video preview… '+Math.min(99,Math.round(v.currentTime/v.duration*100))+'% (keep this tab visible)');requestAnimationFrame(tick)};tick()});
 rec.stop();await done;v.pause();URL.revokeObjectURL(url);
 const mime=type.split(';')[0];
 return new File(parts,'preview.'+mime.split('/')[1],{type:mime})}

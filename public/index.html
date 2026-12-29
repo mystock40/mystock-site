@@ -4,9 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UseMyStock</title>
-<meta name="description" content="UseMyStock is a microstock storefront for vector graphics, POD designs, and motion assets with custom design orders.">
+<meta name="description" content="UseMyStock is a microstock storefront for vector graphics, POD designs, and motion assets, delivered as instant digital downloads.">
 <link rel="canonical" href="https://usemystock.com/">
-<meta name="claude:search" content="Preview of MyStock, a single-seller microstock storefront for vector graphics and motion assets with custom design orders. Visitors can search, filter assets and try the buy and order forms. Navy and indigo hero with pink accents.">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F8FAFC;--card:#fff;--ink:#0F172A;--mut:#526077;--line:#E2E8F0;--ind:#6366F1;--pink:#EC4899;--btn:#4F46E5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -127,17 +126,25 @@ dialog{width:min(720px,94vw)}dialog video,dialog img{width:100%;aspect-ratio:16/
 .co-lic{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px}
 .co form input{margin:6px 0}.co form button{width:100%;margin-top:10px;padding:13px}
 #com{margin-top:12px;text-align:center;font-weight:600}#com:not(:empty){padding:12px;border-radius:10px;background:#6366f11f}
+dialog.lg{padding:0;width:min(680px,94vw);max-height:88vh;line-height:1.75}
+.lh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 26px;background:var(--card);border-bottom:1px solid var(--line)}
+.lg>.x{display:none}.lh h3{font-size:24px;line-height:1.3;margin-bottom:6px}.lh span{font-size:12px;background:#6366f11f;border-radius:99px;padding:3px 10px}
+.lh button{background:none;color:var(--mut);font-size:28px;padding:0 6px}
+.lb{padding:10px 26px 28px}.lb h4{margin:22px 0 8px;font-size:17px}.lb ul{padding-left:20px}.lb li{margin:8px 0}.lb a{color:var(--ind);font-weight:600;overflow-wrap:anywhere}
+.lb .note{margin:14px 0;padding:14px 16px;background:#6366f114;border-left:4px solid var(--ind);border-radius:10px}.lb label{display:block;font-size:13px;font-weight:600}.lb button{margin-top:6px}#cp{padding:3px 12px;margin-left:6px}
+.soc a{display:inline-block;background:#1E293B;border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;color:#fff}.soc a:hover{background:var(--btn)}
+.co form .agree{display:flex;gap:8px;align-items:flex-start;font-size:13px}.co form .agree input{width:auto;margin:4px 0 0}
 </style></head>
 <body><header><div class="w"><a class="logo" href="#home"><b>Use</b><b>My</b><b>Stock</b></a>
-<nav><a href="#home">Home</a><span class="dd"><button>POD & Vectors ▾</button><div><button data-g="vec">All POD & Vectors</button><button data-g="vec" data-s="POD related">POD related</button><button data-g="vec" data-s="Clipart & illustration">Clipart & illustration</button><button data-g="vec" data-s="Backgrounds/Textures">Backgrounds/Textures</button><button data-g="vec" data-s="Signs/Symbols">Signs/Symbols</button><button data-g="vec" data-s="Business/Finance">Business/Finance</button><button data-g="vec" data-s="Holidays">Holidays</button><button data-g="vec" data-s="Template & Print">Template & Print</button></div></span><span class="dd"><button>Motiongraphics ▾</button><div><button data-g="vid">All Motiongraphics</button><button data-g="vid" data-s="Backgrounds/Textures">Backgrounds/Textures</button><button data-g="vid" data-s="Holidays concept">Holidays concept</button><button data-g="vid" data-s="Technology">Technology</button><button data-g="vid" data-s="Business/Finance">Business/Finance</button><button data-g="vid" data-s="Abstract">Abstract</button><button data-g="vid" data-s="Religion">Religion</button><button data-g="vid" data-s="Animated art">Animated art</button><button data-g="vid" data-s="Text animation">Text animation</button></div></span><a href="#contact">Contact</a></nav>
-<a class="b g" href="#custom-order">Request Custom Order</a><a class="adm" href="/admin" aria-label="Admin login" style="display:grid;place-items:center">🔒</a></div></header>
+<nav><a href="#home">Home</a><span class="dd"><button>POD & Vectors ▾</button><div><button data-g="vec">All POD & Vectors</button><button data-g="vec" data-s="POD related">POD related</button><button data-g="vec" data-s="Clipart & illustration">Clipart & illustration</button><button data-g="vec" data-s="Backgrounds/Textures">Backgrounds/Textures</button><button data-g="vec" data-s="Signs/Symbols">Signs/Symbols</button><button data-g="vec" data-s="Business/Finance">Business/Finance</button><button data-g="vec" data-s="Holidays">Holidays</button><button data-g="vec" data-s="Template & Print">Template & Print</button></div></span><span class="dd"><button>Motion Graphics ▾</button><div><button data-g="vid">All Motion Graphics</button><button data-g="vid" data-s="Backgrounds/Textures">Backgrounds/Textures</button><button data-g="vid" data-s="Holidays concept">Holidays concept</button><button data-g="vid" data-s="Technology">Technology</button><button data-g="vid" data-s="Business/Finance">Business/Finance</button><button data-g="vid" data-s="Abstract">Abstract</button><button data-g="vid" data-s="Religion">Religion</button><button data-g="vid" data-s="Animated art">Animated art</button><button data-g="vid" data-s="Text animation">Text animation</button></div></span><a href="#contact">Contact</a></nav>
+<a class="adm" href="/admin" aria-label="Admin login" style="display:grid;place-items:center">🔒</a></div></header>
 <main>
 <div class="hero" id="home"><div class="w">
 <span class="badge">✦ Lowest Market Prices • 100% Commercial License</span>
 <h1>Premium Vector Graphics &amp; Motion Assets at Unbeatable Prices</h1>
-<p>Download Clipart, POD T-Shirt Designs, Illustrations, Flyers, Business Cards &amp; 4K Motion Backgrounds—or hire us for custom graphic &amp; animation work tailored to your brand.</p>
+<p>Download Clipart, POD T-Shirt Designs, Illustrations, Flyers, Business Cards &amp; 4K Motion Backgrounds. All available as instant digital downloads.</p>
 <form class="search" id="sf"><input id="q" aria-label="Search assets" placeholder="Search vectors, flyers, backgrounds…"><button>Search</button></form>
-<a class="b w-btn" href="#assets">Explore Assets</a> <button class="out" data-order>Order Custom Design</button>
+<a class="b w-btn" href="#assets">Explore Assets</a>
 </div></div>
 
 <section class="w"><div class="c"><h2>Explore Our Creative Library</h2><p>For designers, print sellers and video creators</p></div>
@@ -155,64 +162,28 @@ dialog{width:min(720px,94vw)}dialog video,dialog img{width:100%;aspect-ratio:16/
 <div class="card"><div class="ic">🎨</div><h3>All-in-One Vector &amp; Graphic Hub</h3><p class="mut">POD designs, illustrations, flyers, posters, cards and clipart as editable vector files.</p></div>
 <div class="card"><div class="ic">🎞️</div><h3>Dynamic Motion &amp; Video Graphics</h3><p class="mut">4K backgrounds, animated illustrations and text animations for YouTube and social media.</p></div>
 <div class="card"><div class="ic">💲</div><h3>Lowest Market Prices</h3><p class="mut">Studio-quality assets priced to fit a small creative budget.</p></div>
-<div class="card"><div class="ic">🛠️</div><h3>Custom Design &amp; Animation Service</h3><p class="mut">Bespoke illustrations, print materials and animations made to your brief.</p></div>
+<div class="card"><div class="ic">⚡</div><h3>Instant Digital Download</h3><p class="mut">Immediate access to high-resolution source files right after purchase, with up to 10 re-downloads.</p></div>
 </div></section>
 
-<section class="w" id="custom"><div class="cta row">
-<div><h2>Have a Specific Idea in Mind? Let’s Create It Together!</h2><ul><li>Vector illustrations and POD artwork</li><li>Flyers, posters and business cards</li><li>Logo reveals and text animations</li></ul></div>
-<button class="w-btn" data-order>Start a Custom Order →</button>
-</div></section>
+
 </main>
 <div id="detail" hidden></div>
-<div id="order" hidden>
-<div class="oh"><div class="w"><h1>Custom Design &amp; Animation Service</h1><p>Need a vector, POD artwork, print template or animation made for your brand? Tell us about your project. Prices start at $5.</p></div></div>
-<section class="w">
-<div class="grid">
-<div class="card"><span class="num">1</span><h3>Submit your brief</h3><p class="mut">Style, sizes, colors, text and reference links.</p></div>
-<div class="card"><span class="num">2</span><h3>Get a quote in 24h</h3><p class="mut">A fixed price and delivery date, with no hidden fees.</p></div>
-<div class="card"><span class="num">3</span><h3>Production &amp; preview</h3><p class="mut">A watermarked preview, with up to 2 revision rounds.</p></div>
-<div class="card"><span class="num">4</span><h3>Delivery &amp; license</h3><p class="mut">Final source files with a royalty-free commercial license.</p></div>
-</div>
-<div class="cols">
-<form class="card" id="of"><h3>Start a custom order</h3>
-<div class="fg">
-<label>Your name *<input required></label><label>Email address *<input type="email" required></label>
-<label>Service type<select id="sv"><option value="5">POD / vector T-shirt design</option><option value="5">Clipart / illustration</option><option value="5">Flyer / business card</option><option value="15">Animation / motion</option></select></label>
-<label>Complexity<select id="cx"><option value="1">Simple</option><option value="2">Detailed</option><option value="4">Premium</option></select></label>
-<label>Delivery speed<select id="sp"><option value="1">Standard (3–5 business days)</option><option value="1.5">Rush</option></select></label>
-<label>Deadline<input type="date"></label>
-<label>Your budget (optional)<select><option>Not sure</option><option>$5 – $25</option><option>$25 – $50</option><option>$50+</option></select></label>
-<label>Reference link (optional)<input type="url" placeholder="https://"></label>
-</div>
-<label>Project details *<textarea rows="4" required></textarea></label>
-<div class="est"><span>Live estimate</span><b id="es"></b></div>
-<button style="width:100%">Send project brief</button><p class="mut" id="ok" role="status"></p></form>
-<div class="side">
-<div class="card"><h3>Prefer to chat?</h3><p class="mut">Skip the form and message us directly.</p>
-<a class="chat" data-chat="wa" href="#" style="background:#0B7A43"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.3A10 10 0 1 0 12 2zm4.6 13.7c-.3.8-1.500 1.400-2.300 1.300-2.500-.3-6.300-3.500-7-6 -.2-1 .5-2.500 1.400-2.700h1l1.200 2.700-.9 1.200c.8 1.700 2.100 2.900 3.900 3.700l1-1.200 2 1z"/></svg>Chat with us on WhatsApp</a>
-<a class="chat" data-chat="fb" href="#" style="background:#0866D6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.400 2 2 6.100 2 11.500c0 2.900 1.200 5.300 3.300 7V22l3-1.700c1.200.4 2.400.6 3.700.6 5.600 0 10-4.100 10-9.400S17.600 2 12 2zm1 12.500-2.500-2.700-4.900 2.700L11 8.800l2.600 2.700 4.800-2.700z"/></svg>Chat with us on Messenger</a></div>
-<div class="card"><h3>What’s included</h3><p class="mut">Vector and print: AI, EPS, SVG, JPG, PNG. Motion: 4K MP4, MOV and WebM with transparent (alpha) background. Up to 2 revisions and a commercial license.</p></div>
-<div class="card"><h3>Typical turnaround</h3><p class="mut">Vector and print: 2–3 business days. Animation: 4–5 business days.</p></div>
-<div class="card"><h3>Fair pricing</h3><p class="mut">Custom work starts at $5. You get a fixed quote before we start.</p></div>
-</div></div></section></div>
-
 <footer id="contact"><div class="w">
 <div class="grid">
-<div><a class="logo" href="#home"><b>Use</b><b>My</b><b>Stock</b></a><p>Vector graphics, motion backgrounds and custom design at low prices.</p><div class="soc"><button data-page="Facebook">Facebook</button><button data-page="YouTube">YouTube</button><button data-page="Pinterest">Pinterest</button><button data-page="Behance">Behance</button><button data-page="Dribbble">Dribbble</button><button data-page="Gumroad">Gumroad</button></div></div>
-<div><h4>Browse Assets</h4><a href="#assets" data-g="vec">Vectors &amp; POD Designs</a><a href="#assets" data-g="vid">Motion Graphics &amp; Loops</a><a href="#custom-order">Custom Order Request</a></div>
-<div id="legal"><h4>Legal &amp; Support</h4><button class="lk" data-page="License Agreement">License Agreement</button><button class="lk" data-page="Terms & Conditions">Terms & Conditions</button><button class="lk" data-page="Privacy Policy">Privacy Policy</button><button class="lk" data-page="Refund Policy">Refund Policy</button><button class="lk" data-page="My Downloads">My Downloads</button><button class="lk" data-page="Contact Support">Contact Support</button></div>
+<div><a class="logo" href="#home"><b>Use</b><b>My</b><b>Stock</b></a><p>Royalty-free vector graphics, POD designs, and 4K motion backgrounds at unbeatable prices.</p><div class="soc"><a href="https://www.facebook.com/profile.php?id=61572114950103" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.youtube.com/channel/UCne7edp6UMFWAW4zPnvggCA" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://www.pinterest.com/parvejmiah309/" target="_blank" rel="noopener noreferrer">Pinterest</a><a href="https://www.behance.net/parvejahmed25" target="_blank" rel="noopener noreferrer">Behance</a><a href="https://dribbble.com/parvej-miah" target="_blank" rel="noopener noreferrer">Dribbble</a><a href="https://parveja.gumroad.com/" target="_blank" rel="noopener noreferrer">Gumroad</a></div></div>
+<div><h4>Browse Assets</h4><a href="#assets" data-g="vec">Vectors &amp; POD Designs</a><a href="#assets" data-g="vid">Motion Graphics &amp; Loops</a></div>
+<div id="legal"><h4>Legal &amp; Support</h4><button class="lk" data-page="About Us">About Us</button><button class="lk" data-page="License Agreement">License Agreement</button><button class="lk" data-page="Terms & Conditions">Terms & Conditions</button><button class="lk" data-page="Privacy Policy">Privacy Policy</button><button class="lk" data-page="Refund Policy">Refund Policy</button><button class="lk" data-page="My Downloads">My Downloads</button><button class="lk" data-page="Contact Support">Contact Support</button></div>
 </div>
 <p style="text-align:center;margin-top:30px">© 2026 UseMyStock. All rights reserved.</p>
 </div></footer>
 <dialog id="d"><button class="x" aria-label="Close">×</button><div id="m"></div></dialog>
 <script>
 const $=s=>document.querySelector(s),d=$('#d');
-const WA='',FB='';
 let A=[],g='',s='',k='all';
 const TABS={all:['All',a=>true],vec:['POD & Vectors',a=>grp(a)=='vec'],fly:['Flyers & Cards',a=>a.category=='fly'||a.subcategory=='Template & Print'],vid:['Video Backgrounds',a=>grp(a)=='vid'&&a.subcategory=='Backgrounds/Textures'],ani:['Animated Graphics',a=>a.category=='ani'||['Animated art','Text animation'].includes(a.subcategory)]};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const grp=a=>['vid','ani'].includes(a.category)?'vid':'vec';
-const gn=a=>grp(a)=='vid'?'Motiongraphics':'POD & Vectors';
+const gn=a=>grp(a)=='vid'?'Motion Graphics':'POD & Vectors';
 const isV=a=>a.preview_type.startsWith('video');
 const media=(a,x)=>isV(a)?`<video src="/media/${+a.id}#t=0.1" muted loop playsinline preload="metadata" ${x}></video>`:`<img src="/media/${+a.id}" alt="${esc(a.title)}" loading="lazy">`;
 const tile=a=>`<button class="pv" data-id="${+a.id}" aria-label="View ${esc(a.title)}" title="${esc(a.title)}">${media(a,'')}<span>${esc(a.title)}</span></button>`;
@@ -236,39 +207,72 @@ $('#tabs').innerHTML=Object.entries(TABS).map(([x,v])=>`<button data-tab="${x}" 
 const L=A.filter(a=>TABS[k][1](a)&&(!g||grp(a)==g)&&(!s||a.subcategory==s)&&[a.id,a.title,a.keywords,a.format,a.subcategory].join(' ').toLowerCase().includes(q));
 $('#list').innerHTML=L.map(card).join('')||'<p class="mut">No assets here yet.</p>';
 }
-function show(h){$('#m').innerHTML=h;d.showModal()}
+const MAIL='mystock.com40@gmail.com',mail=`<a href="mailto:${MAIL}">${MAIL}</a>`;
+const MOR='Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns.';
+const PAGES=['About Us','License Agreement','Terms & Conditions','Privacy Policy','Refund Policy','My Downloads','Contact Support'];
+const sec=(n,h,items)=>`<h4>${n}. ${h}</h4><ul>${items.map(([b,x])=>`<li><b>${b}:</b> ${x}</li>`).join('')}</ul>`;
+const note=x=>`<div class="note">${x}</div>`;
+const DOCS={
+'About Us':()=>note('UseMyStock is an independent digital creative marketplace from Bangladesh.')+
+sec(1,'Who We Are',[['UseMyStock','An independent digital creative marketplace (https://usemystock.com).'],['Founder','Founded and operated by graphic and motion designer Parvej Miah in Bangladesh.']])+
+sec(2,'What We Offer',[['Ready-to-use library','Editable POD t-shirt designs, vector clipart, illustrations, print templates and 4K motion graphics.'],['Made for','Content creators, YouTubers, print-on-demand sellers and businesses worldwide.']])+
+sec(3,'Our Mission',[['Quality','Studio-quality, 100% original, royalty-free commercial assets.'],['Value','Affordable prices with instant digital delivery.']]),
+'License Agreement':()=>note('<b>In short:</b> use our files in your own projects and products. Do not share or resell the source files.')+
+sec(1,'What You CAN Do (Allowed)',[['Projects','Unlimited commercial and personal projects.'],['Print-on-Demand','POD merchandise such as t-shirts, mugs and posters.'],['Video','YouTube and social media videos.'],['Client work','Work you create for clients, and websites.']])+
+sec(2,'What You CANNOT Do (Prohibited)',[['No reselling','Do not resell, redistribute or sub-license our raw source files (AI, EPS, SVG, 4K MP4).'],['No re-uploading','Do not upload them to other stock marketplaces or freebie sites.'],['No ownership claims','Do not claim copyright ownership of our files.']])+
+sec(3,'Download Limit',[['Up to 10 downloads','Each purchase grants up to 10 file downloads, to prevent unauthorized link sharing.']]),
+'Terms & Conditions':()=>note('UseMyStock is owned and operated by <b>Parvej Miah</b>.')+
+sec(1,'Overview & Ownership',[['Website','UseMyStock (https://usemystock.com) is owned and operated by Parvej Miah.'],['Products','Instant-download digital vector graphics, POD artwork and 4K motion assets.']])+
+sec(2,'Payment Processing (Merchant of Record)',[['Paddle.com',MOR],['Taxes','Paddle handles global sales taxes/VAT and invoicing.']])+
+sec(3,'Account & Download Policy',[['Guest Checkout','No customer account registration is required.'],['Access','Buyers receive instant download access via email and our "My Downloads" lookup tool.'],['Fair use','Up to 10 downloads per purchased item.']])+
+sec(4,'License & Refunds',[['License','Your use of the files is covered by our License Agreement.'],['Refunds','Purchases are covered by our 30-day Refund Policy.']]),
+'Privacy Policy':()=>note('<b>In short:</b> we collect very little, and we never sell it.')+
+sec(1,'Information We Collect',[['Checkout','Only your email address and order reference, solely to deliver download links, license receipts and customer support.'],['Forms','If you send a support message, we keep what you type so we can reply.']])+
+sec(2,'Payment Security',[['No card data','UseMyStock never sees, processes or stores your credit card or banking details.'],['Paddle.com','All payment data is encrypted and handled exclusively by Paddle.com.']])+
+sec(3,'Data Protection (GDPR)',[['No selling','We never sell or rent your email to third parties.'],['Deletion','You may request deletion of your order email records anytime by contacting '+mail+'.']]),
+'Refund Policy':()=>note('<b>30-day money-back guarantee:</b> ask within 30 days of purchase for a full refund.')+
+sec(1,'Full Refund Within 30 Days',[['Eligibility','You may request a full refund of any purchase within 30 days of the order date.'],['After a refund','The license for the refunded files ends, and you agree to stop using them.']])+
+sec(2,'How to Request',[['Paddle','Use the link in your Paddle receipt email, or visit <a href="https://paddle.net" target="_blank" rel="noopener">paddle.net</a>.'],['Email us','Or write to '+mail+' with your order email and Paddle Order ID. We reply within 24 hours.']])+
+sec(3,'Payments and Returns',[['Merchant of Record',MOR]])};
+function legal(p){
+let body;
+if(DOCS[p])body=DOCS[p]();
+else if(p=='My Downloads')body=`<form id="mdf"><label>Enter the email address used during checkout<input type="email" required placeholder="you@example.com"></label><button>Find My Downloads</button></form><div id="res" role="status"></div>`+note('Each purchase includes <b>up to 10 free re-downloads</b> via your checkout email. For manual help or a download limit reset, contact '+mail+' with your Paddle Order Receipt.');
+else body=note(`<b>Official Support Email:</b> ${mail} <button id="cp">Copy Email</button><br><b>Response Time:</b> Within 24 hours (7 days a week)<br><b>Business Operator:</b> Parvej Miah (UseMyStock, Bangladesh)`)+`<h4>Send Support Message</h4><form id="spf"><label>Name<input required maxlength="200"></label><label>Email<input type="email" required></label><label>Order ID (optional)<input maxlength="100"></label><label>Message<textarea rows="4" required maxlength="4000"></textarea></label><button>Send Message</button></form><div id="res" role="status"></div>`;
+show(`<div class="lh"><div><h3>${p=='My Downloads'?'Retrieve Your Purchased Files':p}</h3><span>Last Updated: December 2026</span></div><button aria-label="Close" onclick="d.close()">×</button></div><div class="lb">${body}</div>`);
+d.classList.add('lg');d.scrollTop=0;
+if($('#mdf'))$('#mdf').onsubmit=e=>{e.preventDefault();$('#res').innerHTML=note('Automatic lookup is not active yet. Please email '+mail+' with your Paddle Order Receipt and we will help you.')};
+if($('#cp'))$('#cp').onclick=e=>{const b=e.target;navigator.clipboard?.writeText(MAIL).then(()=>b.textContent='Copied').catch(()=>b.textContent='Select and copy the address')};
+if($('#spf'))$('#spf').onsubmit=e=>{e.preventDefault();const f=e.target,v=[...f.querySelectorAll('input,textarea')].map(x=>x.value),b=f.querySelector('button');b.disabled=true;
+fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:v[0],email:v[1],service:'Support message',details:v[3],extra:'Order ID: '+(v[2]||'-')})}).then(r=>{if(!r.ok)throw 0;f.reset();$('#res').innerHTML=note('Thank you. Your message has been received, and we will reply within 24 hours.')}).catch(()=>$('#res').innerHTML=note('Could not send. Please email '+mail+'.')).finally(()=>b.disabled=false)};
+}
+function show(h){d.classList.remove('lg');$('#m').innerHTML=h;d.showModal()}
 function checkout(a){
 show(`<div class="co"><h3>Guest Checkout</h3><div class="co-item">${media(a,'')}<div><b>${esc(a.title)}</b><div class="mut">Asset ID: #${+a.id}</div><div class="price">$${(+a.price).toFixed(2)}</div></div></div>
 <p class="co-lic"><b>Commercial License</b><br>A royalty-free commercial license is included with this purchase.</p>
-<form id="cof"><label>Email address<input type="email" required placeholder="you@example.com" autocomplete="email"></label><p class="mut">Your download link will be sent to this email.</p><button>Proceed to Secure Payment (Card / PayPal)</button></form><p id="com" role="status"></p></div>`);
+<form id="cof"><label>Email address<input type="email" required placeholder="you@example.com" autocomplete="email"></label><p class="mut">Your download link will be sent to this email.</p><label class="agree"><input type="checkbox" required> I agree to the Terms &amp; Conditions, License Agreement and Refund Policy.</label><button>Proceed to Secure Payment (Card / PayPal)</button></form><p id="com" role="status"></p></div>`);
 $('#cof').onsubmit=e=>{e.preventDefault();$('#com').textContent='Payment gateway verification is in progress. Instant automated checkout will be active shortly.'}}
 d.addEventListener('close',()=>$('#m').innerHTML='');
 $('.x').onclick=()=>d.close();
 for(const [ev,play] of [['mouseover',1],['mouseout',0]])document.addEventListener(ev,e=>{const p=e.target.closest('.pv'),v=p&&p.querySelector('video');if(v&&!p.contains(e.relatedTarget))play?v.play().catch(()=>{}):v.pause()});
 document.addEventListener('click',e=>{
-const t=e.target.closest('[data-g],[data-tab],[data-order],[data-id],[data-kw],[data-page],[data-chat],#buy,#dl,#copy');if(!t)return;
-if(t.dataset.chat){e.preventDefault();const w=t.dataset.chat=='wa',id=w?WA:FB;if(id)window.open((w?'https://wa.me/':'https://m.me/')+id,'_blank','noopener');else show('<p>This chat link has not been added yet.</p>')}
-else if(t.id=='buy'){const a=A.find(x=>'#asset-'+x.id==location.hash);if(a)checkout(a)}
+const t=e.target.closest('[data-g],[data-tab],[data-id],[data-kw],[data-page],#buy,#dl,#copy');if(!t)return;
+if(t.id=='buy'){const a=A.find(x=>'#asset-'+x.id==location.hash);if(a)checkout(a)}
 else if(t.id=='dl')$('#note').textContent='Download becomes available after payment.';
 else if(t.id=='copy')navigator.clipboard?.writeText(t.dataset.n).then(()=>t.textContent='Copied').catch(()=>{});
 else if('kw' in t.dataset){k='all';g=s='';$('#q').value=t.dataset.kw;history.pushState('',document.title,location.pathname);route();draw();$('#assets').scrollIntoView()}
-else if('order' in t.dataset)location.hash='custom-order';
 else if(t.dataset.tab){k=t.dataset.tab;g=s='';draw()}
 else if('g' in t.dataset){e.preventDefault();k='all';g=t.dataset.g;s=t.dataset.s||'';$('#q').value='';t.blur();if(location.hash)history.pushState('',document.title,location.pathname);route();draw();$('#assets').scrollIntoView()}
 else if(t.dataset.id){if(t.dataset.buy){const a=A.find(x=>x.id==t.dataset.id);if(a)checkout(a)}else{location.hash='asset-'+t.dataset.id;route()}}
+else if(PAGES.includes(t.dataset.page))legal(t.dataset.page);
 else show(`<h3>${esc(t.dataset.page)}</h3><p class="mut">This page or link has not been added yet.</p>`);
 });
-function est(){const v=Math.round($('#sv').value*$('#cx').value*$('#sp').value);$('#es').textContent='$'+v+' – $'+v*2}
-$('#of').addEventListener('input',est);est();
 let shown='';
-function route(){const h=location.hash.slice(1),o=h=='custom-order',m=/^asset-(\d+)$/.exec(h),a=m&&A.find(x=>x.id==m[1]);
-$('#order').hidden=!o;$('#detail').hidden=!a;$('main').hidden=o||!!a;
+function route(){const h=location.hash.slice(1),m=/^asset-(\d+)$/.exec(h),a=m&&A.find(x=>x.id==m[1]);
+$('#detail').hidden=!a;$('main').hidden=!!a;
 if(!a){$('#detail').innerHTML='';shown=''}else if(shown!=h){shown=h;detail(a);scrollTo(0,0)}
-if(o)scrollTo(0,0);else if(h&&!a)document.getElementById(h)?.scrollIntoView()}
+if(h&&!a)document.getElementById(h)?.scrollIntoView()}
 addEventListener('hashchange',route);route();
 $('#sf').onsubmit=e=>{e.preventDefault();g=s='';k='all';draw();$('#assets').scrollIntoView()};
-$('#of').onsubmit=e=>{e.preventDefault();const o=e.target,x=[...o.querySelectorAll('input,select,textarea')].map(n=>n.tagName=='SELECT'?n.selectedOptions[0].text:n.value);
-$('#ok').textContent='Sending…';
-fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:x[0],email:x[1],service:x[2],details:x[8],extra:`${x[3]}, ${x[4]}, deadline: ${x[5]||'-'}, budget: ${x[6]}, link: ${x[7]||'-'}, estimate: ${$('#es').textContent}`})}).then(r=>{if(!r.ok)throw 0;o.reset();est();$('#ok').textContent='Request received. We will reply by email.'}).catch(()=>$('#ok').textContent='Could not send. Please try again.')};
 fetch('/api/assets').then(r=>r.ok?r.json():Promise.reject()).then(L=>{A=L;draw();const n=new URLSearchParams(location.search).get('asset');if(n&&!location.hash)location.hash='asset-'+n;route()}).catch(()=>$('#list').textContent='Could not load assets. Please refresh.');
 </script></body></html>

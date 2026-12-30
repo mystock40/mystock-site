@@ -41,7 +41,7 @@ nav button{background:none;color:#64748B;font-size:18px;border-radius:0;border-b
 <label>Subcategory<select name="subcategory" id="sub"></select></label>
 <label>File format<input name="format" placeholder="AI, EPS, SVG"></label><label>Resolution (main file)<input name="resolution" placeholder="3840 × 2160"></label><label>Video duration (main file)<input name="duration" placeholder="0:30"></label><label>Price (USD)<input name="price" type="number" step="0.01" min="0"></label>
 <div class="files"><label>Watermarked preview<span id="pn"></span><input type="file" name="preview" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label><label>Master file, private (max 100 MB)<span id="mn"></span><input type="file" name="master"></label></div>
-<div class="act"><button name="do" value="save">Save</button><button name="do" value="toggle" id="tog"></button><button type="button" id="dl">Download</button><button type="button" id="del" style="background:#DC2626">Delete</button></div>
+<div class="act"><button name="do" value="save">Save</button><button name="do" value="toggle" id="tog"></button><button type="button" id="dl">Download</button><button type="button" id="dlp" style="grid-column:1/-1;background:#0D9488">Download preview (watermarked)</button><button type="button" id="del" style="background:#DC2626">Delete</button></div>
 </form></aside></div>
 <script>
 const $=s=>document.querySelector(s),f=$('#edit');
@@ -84,7 +84,7 @@ f.reset();pend=null;for(const k of ['title','description','keywords','format','p
 $('#cat').value=['vid','ani'].includes(a.category)?'vid':'vec';fill();$('#sub').value=a.subcategory||'';
 $('#info').textContent=`Upload ID: ${a.id} `;
 $('#pn').textContent=a.preview_type?' (added)':' (missing)';$('#mn').textContent=': '+(a.file_name||'missing');
-$('#tog').textContent=st(a)=='draft'?'Publish':'Unpublish';$('#dl').hidden=!a.file_name;big(a.preview_type&&'/media/'+a.id+'?v='+ver,a.preview_type?.startsWith('video'))}
+$('#tog').textContent=st(a)=='draft'?'Publish':'Unpublish';$('#dl').hidden=!a.file_name;$('#dlp').hidden=!a.preview_type;big(a.preview_type&&'/media/'+a.id+'?v='+ver,a.preview_type?.startsWith('video'))}
 function big(src,video){const box=$('#big');box.textContent='';if(!src)return;const m=document.createElement(video?'video':'img');m.src=src;if(video)m.controls=m.muted=true;else m.alt='Preview';box.append(m)}
 let pend=null;
 const pick=x=>{pend=x;big(URL.createObjectURL(x),x.type.startsWith('video'))};
@@ -144,17 +144,18 @@ say('Making video preview… this takes as long as the video. Keep this tab visi
 const v=document.createElement('video');v.muted=v.playsInline=true;v.preload='auto';
 const url=URL.createObjectURL(file);
 await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('This browser cannot read the video. Use an H.264 MP4, or add a preview yourself.'));v.src=url});
-const k=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
+const k=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
 const w=c.width=2*Math.round(v.videoWidth*k/2),h=c.height=2*Math.round(v.videoHeight*k/2),x=c.getContext('2d');await LOGO.decode().catch(()=>{});
 const paint=()=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.drawImage(v,0,0,w,h);stamp(x,w,h)};
 const type=['video/mp4;codecs=avc1','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-const rec=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:Math.min(900000,Math.floor(160e6/(isFinite(v.duration)&&v.duration||60)))}),parts=[];
+const rec=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:Math.min(1500000,Math.floor(160e6/(isFinite(v.duration)&&v.duration||60)))}),parts=[];
 rec.ondataavailable=e=>parts.push(e.data);const done=new Promise(ok=>rec.onstop=ok);
 paint();await v.play();rec.start();
 await new Promise(ok=>{const tick=()=>{if(v.ended)return ok();paint();if(isFinite(v.duration))say('Making video preview… '+Math.min(99,Math.round(v.currentTime/v.duration*100))+'% (keep this tab visible)');requestAnimationFrame(tick)};tick()});
+const poster=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));
 rec.stop();await done;v.pause();URL.revokeObjectURL(url);
 const mime=type.split(';')[0];
-return new File(parts,'preview.'+mime.split('/')[1],{type:mime})}
+const out=new File(parts,'preview.'+mime.split('/')[1],{type:mime});out.poster=poster;return out}
 function length(file){return new Promise(ok=>{const v=document.createElement('video');v.preload='metadata';
 v.onloadedmetadata=()=>{const t=Math.round(v.duration);URL.revokeObjectURL(v.src);ok(isFinite(t)?Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):'')};v.onerror=()=>ok('');v.src=URL.createObjectURL(file)})}
 const formats=names=>[...new Set(names.map(n=>ext(n).toUpperCase()).filter(x=>['AI','EPS','SVG','JPG','PNG','MP4','MOV','WEBM'].includes(x)))].join(', ');
@@ -166,8 +167,8 @@ for(const [n,p] of Object.entries(groups)){
 if(tooBig(p.master)||tooBig(p.preview))throw new Error(n+': each file must be 100 MB or smaller');
 say('Uploading '+n+'…');const d=new FormData();d.set('title',n);
 if(isZip(p.master)){const z=await unzip(p.master).catch(()=>({names:[]}));d.set('format',formats(z.names));if(z.preview?.type.startsWith('video')){d.set('resolution',await size(z.preview));d.set('duration',await length(z.preview))}if(!p.preview&&z.preview)p.preview=z.preview.type.startsWith('video')?await clip(z.preview):z.preview}
-if(isVid(p.master)){d.set('category','vid');d.set('format',ext(p.master.name).toUpperCase());d.set('resolution',await size(p.master).catch(()=>''));d.set('duration',await length(p.master));if(!p.preview){const c=await clip(p.master).catch(e=>(alert(e.message),null));if(c)d.set('preview',c)}}
-if(p.preview){if(p.preview.type.startsWith('image')&&!isVid(p.master))d.set('resolution',await size(p.preview).catch(()=>''));if(p.preview.type.startsWith('video'))d.set('category','vid');d.set('preview',await watermark(p.preview))}
+if(isVid(p.master)){d.set('category','vid');d.set('format',ext(p.master.name).toUpperCase());d.set('resolution',await size(p.master).catch(()=>''));d.set('duration',await length(p.master));if(!p.preview){const c=await clip(p.master).catch(e=>(alert(e.message),null));if(c){d.set('preview',c);d.set('poster',c.poster,'poster.jpg')}}}
+if(p.preview){if(p.preview.type.startsWith('image')&&!isVid(p.master))d.set('resolution',await size(p.preview).catch(()=>''));if(p.preview.type.startsWith('video'))d.set('category','vid');{const out=await watermark(p.preview);d.set('preview',out);if(out.poster)d.set('poster',out.poster,'poster.jpg')}}
 if(p.master)d.set('master',p.master);
 cur=await store(null,d)}
 tab='draft';ver=Date.now();await load();say('Uploaded')}
@@ -175,9 +176,10 @@ $('#up').onchange=e=>{upload([...e.target.files]).catch(fail);e.target.value=''}
 for(const ev of ['dragover','dragleave','drop'])$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.toggle('on',ev=='dragover');if(ev=='drop')upload([...e.dataTransfer.files]).catch(fail)});
 f.onsubmit=async e=>{e.preventDefault();const a=list.find(x=>x.id==cur),d=new FormData(f),tog=e.submitter?.value=='toggle';
 const next=tog?(st(a)=='draft'?'published':'draft'):st(a);d.set('status',next);
-try{say('Saving…');if(pend){d.set('preview',await watermark(pend))}
+try{say('Saving…');if(pend){const out=await watermark(pend);d.set('preview',out);if(out.poster)d.set('poster',out.poster,'poster.jpg')}
 await store(cur,d);tab=next;ver=Date.now();await load();say('Saved')}catch(x){fail(x)}};
 $('#dl').onclick=async()=>{try{const r=await api('assets/'+cur),l=document.createElement('a');l.href=URL.createObjectURL(await r.blob());l.download=list.find(x=>x.id==cur).file_name;l.click()}catch(x){fail(x)}};
+$('#dlp').onclick=async()=>{try{const b=await(await fetch('/media/'+cur+'?v='+ver)).blob(),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='usemystock-'+cur+'-preview.'+b.type.split('/')[1].replace('jpeg','jpg');l.click()}catch(x){fail(x)}};
 $('#del').onclick=async()=>{if(!confirm('Delete #'+cur+' permanently?'))return;try{await api('assets/'+cur,{method:'DELETE'});cur=null;await load();say('Deleted')}catch(x){fail(x)}};
 const sp=$('#split');let side=380;
 function wide(w){side=Math.max(300,Math.min(w,innerWidth-340,800));$('#panel').style.setProperty('--side',side+'px');try{localStorage.setItem('side',side)}catch{}}

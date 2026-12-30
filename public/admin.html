@@ -32,7 +32,7 @@ nav button{background:none;color:#64748B;font-size:18px;border-radius:0;border-b
 <p id="msg" role="status" style="text-align:center"></p>
 <div id="panel" hidden><main>
 <nav><button data-tab="draft"></button><button data-tab="published"></button><button data-tab="messages"></button></nav><div id="msgs" hidden></div>
-<label id="drop">⬆<br><b>Upload file</b><br><small>Drag &amp; drop or browse. A ZIP with a JPG or PNG inside gets its preview automatically.</small><input id="up" type="file" multiple hidden></label>
+<label id="drop">⬆<br><b>Upload file</b><br><small>Drag &amp; drop or browse. A ZIP with a JPG or PNG inside gets its preview automatically. Max 100 MB per file.</small><input id="up" type="file" multiple hidden></label>
 <label><input type="checkbox" id="mark" checked>Add watermark to image previews automatically</label><div id="grid"></div></main><div id="split" role="separator" aria-orientation="vertical" aria-label="Resize side panel" tabindex="0"></div>
 <aside><p id="none">Upload a file or select one to edit it.</p>
 <form id="edit" hidden><div class="box" id="info"></div><div id="big"></div>
@@ -40,7 +40,7 @@ nav button{background:none;color:#64748B;font-size:18px;border-radius:0;border-b
 <label>Category<select name="category" id="cat"><option value="vec">POD &amp; Vectors</option><option value="vid">Motion Graphics</option></select></label>
 <label>Subcategory<select name="subcategory" id="sub"></select></label>
 <label>File format<input name="format" placeholder="AI, EPS, SVG"></label><label>Resolution (main file)<input name="resolution" placeholder="3840 × 2160"></label><label>Video duration (main file)<input name="duration" placeholder="0:30"></label><label>Price (USD)<input name="price" type="number" step="0.01" min="0"></label>
-<div class="files"><label>Watermarked preview<span id="pn"></span><input type="file" name="preview" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label><label>Master file, private<span id="mn"></span><input type="file" name="master"></label></div>
+<div class="files"><label>Watermarked preview<span id="pn"></span><input type="file" name="preview" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label><label>Master file, private (max 100 MB)<span id="mn"></span><input type="file" name="master"></label></div>
 <div class="act"><button name="do" value="save">Save</button><button name="do" value="toggle" id="tog"></button><button type="button" id="dl">Download</button><button type="button" id="del" style="background:#DC2626">Delete</button></div>
 </form></aside></div>
 <script>
@@ -50,7 +50,19 @@ const SUB={vec:['POD related', 'Clipart & illustration', 'Backgrounds/Textures',
 const fill=()=>$('#sub').replaceChildren(new Option('Choose…',''),...SUB[$('#cat').value].map(x=>new Option(x)));
 $('#cat').onchange=fill;
 const say=t=>$('#msg').textContent=t,fail=e=>say(e.message);
-async function api(p,o={}){const r=await fetch('/api/admin/'+p,{...o,headers:{Authorization:'Bearer '+pw}});if(!r.ok)throw new Error((await r.json()).error);return r}
+async function api(p,o={}){const r=await fetch('/api/admin/'+p,{...o,headers:{...o.headers,Authorization:'Bearer '+pw}});if(!r.ok)throw new Error((await r.json()).error);return r}
+const MAX=100*1024*1024;
+const tooBig=x=>x&&x.size>MAX;
+// Saves the details, and sends the master file on its own so large files upload safely
+async function store(id,d){
+const master=d.get('master');d.delete('master');
+if(tooBig(master)||tooBig(d.get('preview')))throw new Error('Each file must be 100 MB or smaller');
+const send=async()=>{if(!master?.size)return;say('Uploading '+master.name+'… keep this tab open');
+await api('assets/'+id+'/master',{method:'PUT',body:master,headers:{'X-File-Name':encodeURIComponent(master.name)}})};
+const post=async p=>(await(await api(p,{method:'POST',body:d})).json()).id;
+if(id){await send();await post('assets/'+id)}
+else{if(!d.has('title'))d.set('title',master.name);id=await post('assets');await send()}
+return id}
 async function load(){list=await(await api('assets')).json();inbox=await(await api('orders')).json();$('#panel').hidden=false;$('#login').hidden=true;draw()}
 const st=a=>a.status||'published';
 function draw(){
@@ -145,19 +157,20 @@ async function upload(files){
 const groups={};
 for(const x of files){const n=x.name.replace(/\.[^.]+$/,''),k=isPrev(x)&&x.type.startsWith('image')?'preview':'master';(groups[n]||={})[k]=x}
 for(const [n,p] of Object.entries(groups)){
+if(tooBig(p.master)||tooBig(p.preview))throw new Error(n+': each file must be 100 MB or smaller');
 say('Uploading '+n+'…');const d=new FormData();d.set('title',n);
 if(isZip(p.master)){const z=await unzip(p.master).catch(()=>({names:[]}));d.set('format',formats(z.names));if(z.preview?.type.startsWith('video')){d.set('resolution',await size(z.preview));d.set('duration',await length(z.preview))}if(!p.preview&&z.preview)p.preview=z.preview.type.startsWith('video')?await clip(z.preview):z.preview}
 if(isVid(p.master)){d.set('category','vid');d.set('format',ext(p.master.name).toUpperCase());d.set('resolution',await size(p.master).catch(()=>''));d.set('duration',await length(p.master));if(!p.preview){const c=await clip(p.master).catch(e=>(alert(e.message),null));if(c)d.set('preview',c)}}
 if(p.preview){if(p.preview.type.startsWith('image')&&!isVid(p.master))d.set('resolution',await size(p.preview).catch(()=>''));if(p.preview.type.startsWith('video'))d.set('category','vid');d.set('preview',await watermark(p.preview))}
 if(p.master)d.set('master',p.master);
-cur=(await(await api('assets',{method:'POST',body:d})).json()).id}
+cur=await store(null,d)}
 tab='draft';ver=Date.now();await load();say('Uploaded')}
 $('#up').onchange=e=>{upload([...e.target.files]).catch(fail);e.target.value=''};
 for(const ev of ['dragover','dragleave','drop'])$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.toggle('on',ev=='dragover');if(ev=='drop')upload([...e.dataTransfer.files]).catch(fail)});
 f.onsubmit=async e=>{e.preventDefault();const a=list.find(x=>x.id==cur),d=new FormData(f),tog=e.submitter?.value=='toggle';
 const next=tog?(st(a)=='draft'?'published':'draft'):st(a);d.set('status',next);
 try{say('Saving…');if(pend){d.set('preview',await watermark(pend))}
-await api('assets/'+cur,{method:'POST',body:d});tab=next;ver=Date.now();await load();say('Saved')}catch(x){fail(x)}};
+await store(cur,d);tab=next;ver=Date.now();await load();say('Saved')}catch(x){fail(x)}};
 $('#dl').onclick=async()=>{try{const r=await api('assets/'+cur),l=document.createElement('a');l.href=URL.createObjectURL(await r.blob());l.download=list.find(x=>x.id==cur).file_name;l.click()}catch(x){fail(x)}};
 $('#del').onclick=async()=>{if(!confirm('Delete #'+cur+' permanently?'))return;try{await api('assets/'+cur,{method:'DELETE'});cur=null;await load();say('Deleted')}catch(x){fail(x)}};
 const sp=$('#split');let side=380;

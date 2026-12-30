@@ -22,10 +22,37 @@ async function isAdmin(req, env) {
   return crypto.subtle.timingSafeEqual(await hash(sent), await hash(env.ADMIN_PASSWORD));
 }
 
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+
+// /p/1001: the normal site, plus this product's title and watermarked picture for social sharing
+async function productPage(req, env, url, id) {
+  await setup(env.DB);
+  const a = await env.DB.prepare("SELECT title,description,preview_type FROM assets WHERE id=? AND status='published'").bind(id).first();
+  if (!a) return Response.redirect(url.origin + "/", 302);
+  const video = a.preview_type.startsWith("video");
+  const image = url.origin + (video ? "/poster/" : "/media/") + id, link = url.origin + "/p/" + id;
+  const desc = a.description || "Royalty-free digital asset on UseMyStock.";
+  const tags = [["og:type", "product"], ["og:site_name", "UseMyStock"], ["og:title", a.title], ["og:description", desc], ["og:url", link], ["og:image", image], ["twitter:card", "summary_large_image"]]
+    .map(([k, v]) => `<meta property="${k}" content="${esc(v)}">`).join("") + `<link rel="canonical" href="${esc(link)}">`;
+  return new HTMLRewriter()
+    .on('link[rel="canonical"], meta[name="description"]', { element: e => e.remove() })
+    .on("title", { element: e => e.setInnerContent(a.title + " | UseMyStock") })
+    .on("head", { element: e => e.append(tags + `<meta name="description" content="${esc(desc)}">`, { html: true }) })
+    .transform(await env.ASSETS.fetch(new Request(url.origin + "/")));
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), path = url.pathname, m = req.method;
     try {
+      const shared = /^\/p\/(\d+)$/.exec(path);
+      if (shared) return await productPage(req, env, url, shared[1]);
+
+      // Still picture of a video preview, used when a link is shared
+      if (path.startsWith("/poster/")) {
+        const file = await env.R2_BUCKET.get("poster:" + Number(path.slice(8)));
+        return file ? new Response(file.body, { headers: { "Content-Type": "image/jpeg" } }) : new Response("Not found", { status: 404 });
+      }
       if (path.startsWith("/api/") || path === "/sitemap.xml" || path.startsWith("/media/")) await setup(env.DB);
 
       if (path === "/api/assets" && m === "GET") {
@@ -34,7 +61,7 @@ export default {
       }
 
       // Public previews only. Master files are never served here.
-      if (path.startsWith("/media/") && m === "GET") {
+      if (path.startsWith("/media/") && (m === "GET" || m === "HEAD")) {
         const key = "preview:" + Number(path.slice(7));
         let size, type, old;
         const head = await env.R2_BUCKET.head(key);
@@ -120,6 +147,8 @@ export default {
             id = (await env.DB.prepare(`INSERT INTO assets (${cols}) VALUES (${cols.map(() => "?")}) RETURNING id`).bind(...vals).first()).id;
           }
           if (preview) await env.R2_BUCKET.put("preview:" + id, preview, { httpMetadata: { contentType: preview.type } });
+          const poster = f.get("poster");
+          if (poster?.size) await env.R2_BUCKET.put("poster:" + id, poster);
           if (save[1]) await env.DB.prepare(`UPDATE assets SET ${cols.map(c => c + "=?")} WHERE id=?`).bind(...vals, id).run();
           return json({ id: Number(id) });
         }
@@ -133,7 +162,7 @@ export default {
         }
         if (hit && m === "DELETE") {
           await env.DB.prepare("DELETE FROM assets WHERE id=?").bind(hit[1]).run();
-          const keys = ["preview:" + hit[1], "master:" + hit[1]];
+          const keys = ["preview:" + hit[1], "master:" + hit[1], "poster:" + hit[1]];
           await env.R2_BUCKET.delete(keys);
           for (const k of keys) await env.FILES_KV?.delete(k);
           return json({ ok: true });
@@ -142,7 +171,7 @@ export default {
 
       if (path === "/sitemap.xml") {
         const { results } = await env.DB.prepare("SELECT id FROM assets WHERE status='published'").all();
-        const urls = ["/", ...results.map(a => "/?asset=" + a.id)].map(p => `<url><loc>${url.origin}${p}</loc></url>`).join("");
+        const urls = ["/", ...results.map(a => "/p/" + a.id)].map(p => `<url><loc>${url.origin}${p}</loc></url>`).join("");
         return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`, { headers: { "Content-Type": "application/xml" } });
       }
 

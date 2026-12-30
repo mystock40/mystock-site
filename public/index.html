@@ -1,191 +1,291 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>UseMyStock Admin</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UseMyStock</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="description" content="UseMyStock is a microstock storefront for vector graphics, POD designs, and motion assets, delivered as instant digital downloads.">
+<link rel="canonical" href="https://usemystock.com/">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#F1F5F9;color:#0F172A}[hidden]{display:none!important}
-h1{margin:0;padding:16px;text-align:center;background:#1E1B4B;color:#fff;font-size:22px}
-input,textarea,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #CBD5E1;max-width:100%}
-input,textarea,select{display:block;width:100%;background:#fff;color:#0F172A;margin:5px 0 14px}textarea{resize:none}
-input:focus,textarea:focus,select:focus{outline:2px solid #6366F1;border-color:transparent}
-label{display:block;font-size:13px;font-weight:600;color:#334155}
-button{cursor:pointer;background:#4F46E5;color:#fff;border:0;font-weight:600}
-#login{max-width:320px;margin:40px auto;padding:0 16px}#msg{min-height:20px;margin:8px;text-align:center}
-#panel{display:grid;grid-template-columns:minmax(0,1fr) 16px var(--side,380px);padding:0 16px 16px;align-items:start}
-main,aside{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px;min-width:0}
-aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;overflow-x:hidden}
-@media(max-width:800px){#panel{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none}}
-nav button{background:none;color:#64748B;font-size:18px;border-radius:0;border-bottom:3px solid transparent;margin-right:12px}nav button[aria-pressed=true]{color:#4F46E5;border-color:#4F46E5}
-#drop{text-align:center;border:2px dashed #A5B4FC;background:#EEF2FF;border-radius:14px;padding:24px;margin:14px 0;cursor:pointer}.on{outline:3px solid #6366F1}
-#mark{display:inline;width:auto;margin:0 6px 0 0}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}#grid h3{grid-column:1/-1;margin:10px 0 0;font-size:13px;color:#64748B}
-#grid button{background:#fff;color:#0F172A;border:1px solid #E2E8F0;padding:6px;min-width:0;font-weight:400}#grid button.sel{outline:3px solid #4F46E5}
-#grid img,#grid video,#grid i{display:grid;place-items:center;width:100%;height:100px;object-fit:contain;font-style:normal;color:#94A3B8}
-#grid span{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.box{background:#EEF2FF;color:#3730A3;border-radius:8px;padding:10px;margin-bottom:12px;font-size:14px}
-#big{margin-bottom:12px}#big img,#big video{display:block;width:100%;max-height:220px;object-fit:contain;background:#F8FAFC;border-radius:10px}
-.files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.files label{border:2px dashed #CBD5E1;background:#F8FAFC;border-radius:10px;padding:10px;font-size:12px;overflow-wrap:anywhere}.files input{font-size:11px;padding:4px;margin:8px 0 0}
-.act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-#split{align-self:stretch;cursor:col-resize;touch-action:none;display:grid;justify-content:center}#split::before{content:"";width:4px;border-radius:4px;background:#CBD5E1}#split:hover::before,#split:focus::before{background:#6366F1}
-@media(max-width:800px){#split{height:16px}#split::before{display:none}}
-#msgs article{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #E2E8F0;border-radius:10px;padding:12px;margin:10px 0}
-</style></head><body>
-<h1>UseMyStock Admin Panel</h1>
-<form id="login"><input type="password" id="pw" placeholder="Admin password" required><button>Log in</button></form>
-<p id="msg" role="status" style="text-align:center"></p>
-<div id="panel" hidden><main>
-<nav><button data-tab="draft"></button><button data-tab="published"></button><button data-tab="messages"></button></nav><div id="msgs" hidden></div>
-<label id="drop">⬆<br><b>Upload file</b><br><small>Drag &amp; drop or browse. A ZIP with a JPG or PNG inside gets its preview automatically. Max 100 MB per file.</small><input id="up" type="file" multiple hidden></label>
-<label><input type="checkbox" id="mark" checked>Add watermark to image previews automatically</label><div id="grid"></div></main><div id="split" role="separator" aria-orientation="vertical" aria-label="Resize side panel" tabindex="0"></div>
-<aside><p id="none">Upload a file or select one to edit it.</p>
-<form id="edit" hidden><div class="box" id="info"></div><div id="big"></div>
-<label>Title<input name="title"></label><label>Description<textarea name="description" rows="3"></textarea></label><label>Keywords<textarea name="keywords" rows="2"></textarea></label>
-<label>Category<select name="category" id="cat"><option value="vec">POD &amp; Vectors</option><option value="vid">Motion Graphics</option></select></label>
-<label>Subcategory<select name="subcategory" id="sub"></select></label>
-<label>File format<input name="format" placeholder="AI, EPS, SVG"></label><label>Resolution (main file)<input name="resolution" placeholder="3840 × 2160"></label><label>Video duration (main file)<input name="duration" placeholder="0:30"></label><label>Price (USD)<input name="price" type="number" step="0.01" min="0"></label>
-<div class="files"><label>Watermarked preview<span id="pn"></span><input type="file" name="preview" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label><label>Master file, private (max 100 MB)<span id="mn"></span><input type="file" name="master"></label></div>
-<div class="act"><button name="do" value="save">Save</button><button name="do" value="toggle" id="tog"></button><button type="button" id="dl">Download</button><button type="button" id="dlp" style="grid-column:1/-1;background:#0D9488">Download preview (watermarked)</button><button type="button" id="del" style="background:#DC2626">Delete</button></div>
-</form></aside></div>
+:root{--bg:#F8FAFC;--card:#fff;--ink:#0F172A;--mut:#526077;--line:#E2E8F0;--ind:#6366F1;--pink:#EC4899;--btn:#4F46E5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0B1120;--card:#162036;--ink:#F1F5F9;--mut:#A8B4C8;--line:#2A3650;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0B1120;--card:#162036;--ink:#F1F5F9;--mut:#A8B4C8;--line:#2A3650;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(76px + env(safe-area-inset-top,0px))}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+a{color:inherit;text-decoration:none}
+.w{max-width:1160px;margin:auto;padding:0 20px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:6}
+header .w,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header .w{min-height:70px}
+.logo{font-weight:800;font-size:24px;display:flex;gap:10px;align-items:center}
+.logo i{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--ind),var(--pink));display:grid;place-items:center;color:#fff;font-size:15px;font-style:normal}
+.logo span{color:var(--ind)}
+nav{display:flex;gap:24px;font-size:15px;overflow-x:auto}
+nav a:hover{color:var(--ind)}
+button,.b{font:600 14px inherit;font-family:inherit;border:0;border-radius:10px;padding:11px 20px;cursor:pointer;background:var(--btn);color:#fff;display:inline-block}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.g{background:linear-gradient(90deg,var(--ind),var(--pink))}
+.adm{width:40px;height:40px;padding:0;border-radius:50%;background:transparent;border:1px solid var(--line);color:var(--ink)}
+.hero{background:radial-gradient(circle at 90% 100%,#ec489955,transparent 40%),linear-gradient(150deg,#0F172A,#312E81);color:#fff;text-align:center;padding:64px 0}
+.badge{display:inline-block;border:1px solid var(--ind);border-radius:99px;padding:5px 16px;font-size:13px;background:#6366f133}
+h1{font-size:clamp(30px,5vw,54px);line-height:1.15;letter-spacing:-.02em;margin:18px auto;max-width:900px}
+.hero p{max-width:640px;margin:auto;color:#CBD5E1}
+.search{display:flex;max-width:640px;margin:28px auto 18px;background:#fff;border-radius:14px;padding:6px}
+.search input{flex:1;min-width:0;border:0;background:none;color:#0F172A;padding:0 14px;font:inherit}
+.out{background:transparent;border:1px solid #818CF8}
+section{padding:56px 0}
+h2{font-size:28px;line-height:1.3}
+.c{text-align:center;margin-bottom:28px}.c p,.mut{color:var(--mut)}
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.card h3{font-size:18px;line-height:1.35;margin-bottom:8px}
+.ic{font-size:28px;margin-bottom:10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.asset{padding:12px}
+.pv{position:relative;height:180px;border-radius:10px;overflow:hidden;display:grid;place-items:center;font-size:66px;background:var(--a)}
+.pv::after{content:"UseMyStock   UseMyStock   UseMyStock";position:absolute;white-space:pre;transform:rotate(-28deg);color:#ffffffb0;font:800 22px sans-serif;text-shadow:0 0 3px #0006}
+.pv b{position:absolute;top:8px;left:8px;font-size:11px;background:#0F172Acc;color:#fff;padding:2px 9px;border-radius:6px}
+.mv{background-size:300% 300%;animation:m 6s ease-in-out infinite alternate}
+@keyframes m{to{background-position:100% 100%}}
+@media(prefers-reduced-motion:reduce){.mv{animation:none}html{scroll-behavior:auto}}
+.asset h3{font-size:15px;margin:12px 0 0}.asset small{color:var(--mut)}
+.price{font-weight:800;color:#16A34A;font-size:19px}
+.cta{background:linear-gradient(120deg,#4F46E5,#7C3AED 70%,#DB2777);color:#fff;border-radius:22px;padding:38px}
+.cta ul{padding-left:18px;margin-top:12px}
+.w-btn{background:#fff;color:#312E81}
+footer{background:#0F172A;color:#CBD5E1;padding:48px 0 24px;font-size:14px}
+footer a,footer .lk{display:block;background:none;padding:3px 0;color:inherit;font-weight:400;text-align:left}
+footer h4{color:#fff;margin-bottom:8px}
+.soc{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.soc button{background:#1E293B;padding:6px 12px;font-size:12px}
+dialog{margin:auto;width:min(480px,92vw);border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:26px}
+dialog::backdrop{background:#020617aa}
+dialog input,dialog select,dialog textarea{width:100%;margin:5px 0;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.x{float:right;background:none;color:var(--mut);padding:0 4px;font-size:22px}
+.oh{background:linear-gradient(150deg,#1E1B4B,#312E81);color:#fff;padding:44px 0}.oh h1{margin:0 0 8px;font-size:clamp(26px,4vw,40px)}.oh p{max-width:600px;color:#CBD5E1}
+.num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--btn);color:#fff;font-weight:800;margin-bottom:10px}
+.cols{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start;margin-top:22px}
+.cols input,.cols select,.cols textarea{width:100%;margin:4px 0 12px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.fg{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.cols label{font-size:13px;font-weight:600}
+.est{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--ind);border-radius:10px;padding:12px;margin-bottom:12px}
+.chat{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;padding:13px;color:#fff;border-radius:10px;font-weight:600}.chat svg{width:22px;height:22px;fill:currentColor}
+.side{display:grid;gap:16px}
+section.w{padding:72px 20px!important}
+.c{margin-bottom:40px}
+.c h2,#assets h2{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.c p{font-size:18px;margin-top:10px}
+.c h2::after{content:"";display:block;width:64px;height:4px;border-radius:4px;margin:14px auto 0;background:linear-gradient(90deg,var(--ind),var(--pink))}
+#assets>.row{margin-bottom:32px!important}
+main>section:nth-of-type(3){background:var(--card);box-shadow:0 0 0 100vmax var(--card);clip-path:inset(0 -100vmax)}
+main>section:nth-of-type(3) .card{background:var(--bg)}
+.ic{width:56px;height:56px;border-radius:14px;background:#6366f11f;display:grid;place-items:center;margin-bottom:18px}
+.two .card{padding:32px}
+.cta{padding:48px;gap:28px}.cta h2{max-width:720px;margin-bottom:8px}
+@media(max-width:600px){section.w{padding:48px 20px!important}.cta{padding:28px}}
+header .w{max-width:none;padding:0 32px;min-height:80px}
+header nav{margin-left:auto;margin-right:18px;gap:32px;font-size:16px;font-weight:600}
+header .adm{width:48px;height:48px;display:grid;place-items:center}
+@media(max-width:1000px){header .w{padding:8px 16px}header nav{order:3;width:100%;margin:0;gap:20px;font-size:14px}}
+.pv img,.pv video{width:100%;height:100%;object-fit:cover}
+.pv::after{pointer-events:none}
+
+.logo b:nth-child(1){color:#6366F1}.logo b:nth-child(2){color:#EC4899}.logo b:nth-child(3){color:#0D9488}.logo{gap:0;font-size:28px}
+header .w{justify-content:flex-start;gap:28px}
+header nav{overflow:visible;margin:0 0 0 auto;font-size:17px;align-items:center;flex-wrap:wrap}
+.dd{position:relative}.dd>button,nav a{background:none;color:var(--ink);padding:10px 0;font-size:inherit;font-weight:600}
+.dd div{display:none;position:absolute;top:100%;left:0;min-width:240px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 12px 30px #0003;z-index:9}
+.dd:hover div,.dd:focus-within div{display:grid}.dd div button{background:none;color:var(--ink);text-align:left;font-size:15px}.dd div button:hover{background:#6366f11f}
+.search select{border:0;background:#EEF2FF;color:#0F172A;border-radius:9px;padding:0 8px;font:600 13px inherit;max-width:40%}
+#list{grid-template-columns:repeat(4,1fr)}@media(max-width:1000px){#list{grid-template-columns:repeat(2,1fr)}header nav{order:3;width:100%;margin:0;font-size:15px}.dd{position:static}header .w{position:relative;flex-wrap:wrap;gap:12px}.dd div{top:auto}}@media(max-width:560px){#list{grid-template-columns:1fr}}
+.pv{height:auto;aspect-ratio:16/9;background:#1E293B;cursor:pointer;width:100%;padding:0}
+.tile{text-align:left;color:var(--ink);font-size:18px;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:16px}.tile svg{width:100%;height:110px;margin-bottom:12px;border-radius:10px}
+.split{display:grid;gap:40px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:center}.split li{margin:14px 0;font-size:18px;font-weight:600}.split svg{width:100%;margin-bottom:16px}
+dialog{width:min(720px,94vw)}dialog video,dialog img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:10px}
+#list,.sim{display:grid;gap:22px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.pv{display:block;position:relative;width:100%;aspect-ratio:1/1;height:auto;padding:0;background:#F1F5F9;border-radius:10px;overflow:hidden}.pv::after{display:none}
+.pv img,.pv video{width:100%;height:100%;object-fit:contain}
+.pv span{position:absolute;inset:auto 0 0;padding:34px 12px 10px;background:linear-gradient(transparent,#0F172Acc);color:#fff;font-size:13px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s}.pv:hover span,.pv:focus-visible span{opacity:1}
+.asset small{display:block;margin:10px 0 4px}
+.dt{display:grid;gap:24px;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);align-items:start}
+.view{background:#F1F5F9;border-radius:14px;overflow:hidden}.view img,.view video{display:block;width:100%;max-height:560px;object-fit:contain}
+.meta{display:flex;gap:40px;margin:18px 0}.meta small,.info small{display:block;color:var(--mut)}
+.info{display:grid;gap:10px;font-size:14px}.wide{width:100%;margin-top:10px}.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:400;padding:6px 12px}
+.who{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;font-weight:600}.who i{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--ind),var(--pink));color:#fff;display:grid;place-items:center;font-style:normal}
+#detail h2{margin:34px 0 14px;font-size:22px}
+@media(max-width:1000px){#list,.sim{grid-template-columns:repeat(2,minmax(0,1fr))}.dt{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){#list{grid-template-columns:minmax(0,1fr)}}
+.co{max-width:460px;margin:auto}.co h3{margin-bottom:14px}
+.co-item{display:flex;gap:14px;align-items:center}.co-item img,.co-item video{width:96px;height:96px;flex:none;aspect-ratio:1/1;object-fit:contain;background:#F1F5F9;border-radius:10px}.co-item div{min-width:0;overflow-wrap:anywhere}
+.co-lic{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.co form input{margin:6px 0}.co form button{width:100%;margin-top:10px;padding:13px}
+#com{margin-top:12px;text-align:center;font-weight:600}#com:not(:empty){padding:12px;border-radius:10px;background:#6366f11f}
+dialog.lg{padding:0;width:min(680px,94vw);max-height:88vh;line-height:1.75}
+.lh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 26px;background:var(--card);border-bottom:1px solid var(--line)}
+.lg>.x{display:none}.lh h3{font-size:24px;line-height:1.3;margin-bottom:6px}.lh span{font-size:12px;background:#6366f11f;border-radius:99px;padding:3px 10px}
+.lh button{background:none;color:var(--mut);font-size:28px;padding:0 6px}
+.lb{padding:10px 26px 28px}.lb h4{margin:22px 0 8px;font-size:17px}.lb ul{padding-left:20px}.lb li{margin:8px 0}.lb a{color:var(--ind);font-weight:600;overflow-wrap:anywhere}
+.lb .note{margin:14px 0;padding:14px 16px;background:#6366f114;border-left:4px solid var(--ind);border-radius:10px}.lb label{display:block;font-size:13px;font-weight:600}.lb button{margin-top:6px}#cp{padding:3px 12px;margin-left:6px}
+.soc a{display:inline-block;background:#1E293B;border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;color:#fff}.soc a:hover{background:var(--btn)}
+.co form .agree{display:flex;gap:8px;align-items:flex-start;font-size:13px}.co form .agree input{width:auto;margin:4px 0 0}
+.h-9{height:2.25rem}.w-auto{width:auto}.logo img{display:block;max-width:min(220px,60vw);object-fit:contain}
+header .w{min-height:88px}header .logo img{height:54px;width:auto;max-width:min(300px,62vw)}
+footer .logo{display:inline-flex;background:#fff;border-radius:12px;padding:10px 16px;margin-bottom:12px}footer .logo img{height:36px;max-width:min(200px,62vw)}
+@media(max-width:600px){header .logo img{height:36px}header nav{gap:0 16px;font-size:14px}header nav a,header .dd>button{padding:5px 0}}
+.share a{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 14px;font-weight:600}.share a:hover{border-color:var(--ind)}
+</style></head>
+<body><header><div class="w"><a class="logo" href="#home"><img src="/logo.svg" alt="UseMyStock" class="h-9 w-auto" onerror="this.parentNode.innerHTML='<b>Use</b><b>My</b><b>Stock</b>'"></a>
+<nav><a href="#home">Home</a><span class="dd"><button>POD & Vectors ▾</button><div><button data-g="vec">All POD & Vectors</button><button data-g="vec" data-s="POD related">POD related</button><button data-g="vec" data-s="Clipart & illustration">Clipart & illustration</button><button data-g="vec" data-s="Backgrounds/Textures">Backgrounds/Textures</button><button data-g="vec" data-s="Signs/Symbols">Signs/Symbols</button><button data-g="vec" data-s="Business/Finance">Business/Finance</button><button data-g="vec" data-s="Holidays">Holidays</button><button data-g="vec" data-s="Template & Print">Template & Print</button></div></span><span class="dd"><button>Motion Graphics ▾</button><div><button data-g="vid">All Motion Graphics</button><button data-g="vid" data-s="Backgrounds/Textures">Backgrounds/Textures</button><button data-g="vid" data-s="Holidays concept">Holidays concept</button><button data-g="vid" data-s="Technology">Technology</button><button data-g="vid" data-s="Business/Finance">Business/Finance</button><button data-g="vid" data-s="Abstract">Abstract</button><button data-g="vid" data-s="Religion">Religion</button><button data-g="vid" data-s="Animated art">Animated art</button><button data-g="vid" data-s="Text animation">Text animation</button></div></span><a href="#contact">Contact</a></nav>
+<a class="adm" href="/admin" aria-label="Admin login" style="display:grid;place-items:center">🔒</a></div></header>
+<main>
+<div class="hero" id="home"><div class="w">
+<span class="badge">✦ Lowest Market Prices • 100% Commercial License</span>
+<h1>Premium Vector Graphics &amp; Motion Assets at Unbeatable Prices</h1>
+<p>Download Clipart, POD T-Shirt Designs, Illustrations, Flyers, Business Cards &amp; 4K Motion Backgrounds. All available as instant digital downloads.</p>
+<form class="search" id="sf"><input id="q" aria-label="Search assets" placeholder="Search vectors, flyers, backgrounds…"><button>Search</button></form>
+<a class="b w-btn" href="#assets">Explore Assets</a>
+</div></div>
+
+<section class="w"><div class="c"><h2>Explore Our Creative Library</h2><p>For designers, print sellers and video creators</p></div>
+<div class="grid two">
+<a class="card" href="#assets" data-g="vec"><div class="ic">✒️</div><h3>Vector &amp; Graphic Design</h3><p class="mut">Clipart, POD T-Shirts, Illustrations, Flyers, Posters, Business Cards &amp; Print Templates.</p></a>
+<a class="card" href="#assets" data-g="vid"><div class="ic">🎬</div><h3>Motion Graphics &amp; Video</h3><p class="mut">4K Video Backgrounds, Animated Illustrations, Kinetic Text Animations &amp; Seamless Loops.</p></a>
+</div></section>
+
+<section class="w" id="assets" style="padding-top:0">
+<div class="row" style="margin-bottom:22px"><h2>Trending Downloads</h2><div class="tabs" id="tabs"></div></div>
+<div class="grid" id="list"></div>
+</section>
+
+<section class="w"><div class="c"><h2>Why Choose UseMyStock?</h2></div><div class="grid">
+<div class="card"><div class="ic">🎨</div><h3>All-in-One Vector &amp; Graphic Hub</h3><p class="mut">POD designs, illustrations, flyers, posters, cards and clipart as editable vector files.</p></div>
+<div class="card"><div class="ic">🎞️</div><h3>Dynamic Motion &amp; Video Graphics</h3><p class="mut">4K backgrounds, animated illustrations and text animations for YouTube and social media.</p></div>
+<div class="card"><div class="ic">💲</div><h3>Lowest Market Prices</h3><p class="mut">Studio-quality assets priced to fit a small creative budget.</p></div>
+<div class="card"><div class="ic">⚡</div><h3>Instant Digital Download</h3><p class="mut">Immediate access to high-resolution source files right after purchase, with up to 10 re-downloads.</p></div>
+</div></section>
+
+
+</main>
+<div id="detail" hidden></div>
+<footer id="contact"><div class="w">
+<div class="grid">
+<div><a class="logo" href="#home"><img src="/logo.svg" alt="UseMyStock" class="h-9 w-auto" onerror="this.parentNode.innerHTML='<b>Use</b><b>My</b><b>Stock</b>'"></a><p>Royalty-free vector graphics, POD designs, and 4K motion backgrounds at unbeatable prices.</p><div class="soc"><a href="https://www.facebook.com/profile.php?id=61572114950103" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://www.youtube.com/channel/UCne7edp6UMFWAW4zPnvggCA" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://www.pinterest.com/parvejmiah309/" target="_blank" rel="noopener noreferrer">Pinterest</a><a href="https://www.behance.net/parvejahmed25" target="_blank" rel="noopener noreferrer">Behance</a><a href="https://dribbble.com/parvej-miah" target="_blank" rel="noopener noreferrer">Dribbble</a><a href="https://parveja.gumroad.com/" target="_blank" rel="noopener noreferrer">Gumroad</a></div></div>
+<div><h4>Browse Assets</h4><a href="#assets" data-g="vec">Vectors &amp; POD Designs</a><a href="#assets" data-g="vid">Motion Graphics &amp; Loops</a></div>
+<div id="legal"><h4>Legal &amp; Support</h4><button class="lk" data-page="About Us">About Us</button><button class="lk" data-page="License Agreement">License Agreement</button><button class="lk" data-page="Terms & Conditions">Terms & Conditions</button><button class="lk" data-page="Privacy Policy">Privacy Policy</button><button class="lk" data-page="Refund Policy">Refund Policy</button><button class="lk" data-page="My Downloads">My Downloads</button><button class="lk" data-page="Contact Support">Contact Support</button></div>
+</div>
+<p style="text-align:center;margin-top:30px">© 2026 UseMyStock. All rights reserved.</p>
+</div></footer>
+<dialog id="d"><button class="x" aria-label="Close">×</button><div id="m"></div></dialog>
 <script>
-const $=s=>document.querySelector(s),f=$('#edit');
-let pw='',inbox=[],list=[],tab='draft',cur=null,ver=Date.now();
-const SUB={vec:['POD related', 'Clipart & illustration', 'Backgrounds/Textures', 'Signs/Symbols', 'Business/Finance', 'Holidays', 'Template & Print'],vid:['Backgrounds/Textures', 'Holidays concept', 'Technology', 'Business/Finance', 'Abstract', 'Religion', 'Animated art', 'Text animation']};
-const fill=()=>$('#sub').replaceChildren(new Option('Choose…',''),...SUB[$('#cat').value].map(x=>new Option(x)));
-$('#cat').onchange=fill;
-const say=t=>$('#msg').textContent=t,fail=e=>say(e.message);
-async function api(p,o={}){const r=await fetch('/api/admin/'+p,{...o,headers:{...o.headers,Authorization:'Bearer '+pw}});if(!r.ok)throw new Error((await r.json()).error);return r}
-const MAX=100*1024*1024;
-const tooBig=x=>x&&x.size>MAX;
-// Saves the details, and sends the master file on its own so large files upload safely
-async function store(id,d){
-const master=d.get('master');d.delete('master');
-if(tooBig(master)||tooBig(d.get('preview')))throw new Error('Each file must be 100 MB or smaller');
-const send=async()=>{if(!master?.size)return;say('Uploading '+master.name+'… keep this tab open');
-await api('assets/'+id+'/master',{method:'PUT',body:master,headers:{'X-File-Name':encodeURIComponent(master.name)}})};
-const post=async p=>(await(await api(p,{method:'POST',body:d})).json()).id;
-if(id){await send();await post('assets/'+id)}
-else{if(!d.has('title'))d.set('title',master.name);id=await post('assets');await send()}
-return id}
-async function load(){list=await(await api('assets')).json();inbox=await(await api('orders')).json();$('#panel').hidden=false;$('#login').hidden=true;draw()}
-const st=a=>a.status||'published';
+const $=s=>document.querySelector(s),d=$('#d');
+let A=[],g='',s='',k='all';
+const TABS={all:['All',a=>true],vec:['POD & Vectors',a=>grp(a)=='vec'],fly:['Flyers & Cards',a=>a.category=='fly'||a.subcategory=='Template & Print'],vid:['Video Backgrounds',a=>grp(a)=='vid'&&a.subcategory=='Backgrounds/Textures'],ani:['Animated Graphics',a=>a.category=='ani'||['Animated art','Text animation'].includes(a.subcategory)]};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const grp=a=>['vid','ani'].includes(a.category)?'vid':'vec';
+const gn=a=>grp(a)=='vid'?'Motion Graphics':'POD & Vectors';
+const isV=a=>a.preview_type.startsWith('video');
+const media=(a,x)=>isV(a)?`<video src="/media/${+a.id}#t=0.1" muted loop playsinline preload="metadata" ${x}></video>`:`<img src="/media/${+a.id}" alt="${esc(a.title)}" loading="lazy">`;
+const tile=a=>`<button class="pv" data-id="${+a.id}" aria-label="View ${esc(a.title)}" title="${esc(a.title)}">${media(a,'')}<span>${esc(a.title)}</span></button>`;
+const card=a=>`<article class="card asset">${tile(a)}<small>ID: #${+a.id} • ${esc(a.format)}</small><div class="row"><span class="price">$${(+a.price).toFixed(2)}</span><button data-id="${+a.id}" data-buy="1">Buy Now</button></div></article>`;
+function share(a){
+const link=location.origin+'/p/'+a.id,u=encodeURIComponent(link),t=encodeURIComponent(a.title),img=encodeURIComponent(location.origin+(isV(a)?'/poster/':'/media/')+a.id);
+return [['Pinterest',`https://www.pinterest.com/pin/create/button/?url=${u}&media=${img}&description=${t}`],['Facebook',`https://www.facebook.com/sharer/sharer.php?u=${u}`],['WhatsApp',`https://wa.me/?text=${t}%20${u}`],['X (Twitter)',`https://twitter.com/intent/tweet?url=${u}&text=${t}`]]
+.map(([n,x])=>`<a href="${x}" target="_blank" rel="noopener noreferrer">${n}</a>`).join('')+`<button id="cl" data-link="${esc(link)}">Copy link</button>`}
+function detail(a){
+const words=String(a.keywords||'').split(',').map(x=>x.trim()).filter(Boolean);
+const sim=A.filter(x=>x.id!=a.id&&grp(x)==grp(a)).sort((x,y)=>(y.subcategory==a.subcategory)-(x.subcategory==a.subcategory)).slice(0,8);
+const date=a.created_at?new Date(a.created_at.replace(' ','T')+'Z').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'2-digit'}):'—';
+$('#detail').innerHTML=`<section class="w"><div class="dt"><div><div class="view">${media(a,'controls')}</div>
+<div class="meta"><div><small>Resolution</small>${esc(a.resolution||'—')}</div><div><small>File type</small>${esc(a.format)}</div>${a.duration?`<div><small>Duration (full video)</small>${esc(a.duration)}</div>`:''}</div></div>
+<div class="info"><div class="card"><small>One-time purchase</small><div class="price">$${(+a.price).toFixed(2)}</div><button class="wide" id="buy">Buy Now</button><button class="wide ghost" id="dl">Download</button><p id="note" role="status"></p></div>
+<div class="card info"><b>Image details</b><div>Asset ID: <b>${+a.id}</b> <button class="ghost" id="copy" data-n="${+a.id}" style="padding:2px 10px">Copy</button></div>
+<div>${esc(a.title)}</div>${a.description?`<details><summary>See more</summary><p>${esc(a.description)}</p></details>`:''}
+<div><small>Upload date</small>${date}</div><div><small>Category</small>${gn(a)}${a.subcategory?' › '+esc(a.subcategory):''}</div>
+<div><small>License</small>Royalty-free commercial license</div><div class="who"><i>A</i>Admin</div></div></div></div>
+<h2>Share this design</h2><div class="chips share">${share(a)}</div>
+${words.length?`<h2>Keywords</h2><div class="chips">${words.map(x=>`<button data-kw="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
+${sim.length?`<h2>Similar assets</h2><div class="sim">${sim.map(tile).join('')}</div>`:''}</section>`}
 function draw(){
-for(const b of document.querySelectorAll('nav button')){const t=b.dataset.tab;b.textContent=t=='messages'?'Messages '+inbox.length:(t=='draft'?'Uploads ':'Published ')+list.filter(a=>st(a)==t).length;b.setAttribute('aria-pressed',t==tab);b.onclick=()=>{tab=t;cur=null;draw()}}
-const msgs=tab=='messages',box=$('#msgs');box.hidden=!msgs;$('#drop').hidden=$('#grid').hidden=msgs;$('#mark').parentElement.hidden=msgs;
-box.textContent=msgs&&!inbox.length?'No messages yet.':'';
-if(msgs)for(const o of inbox){const m=document.createElement('article');m.textContent=[o.created_at,o.name+' <'+o.email+'>',o.service,o.details,o.extra].filter(Boolean).join('\n');box.append(m)}
-const g=$('#grid');g.textContent='';let day='';
-for(const a of list.filter(a=>st(a)==tab)){
-const d=(a.created_at||'').slice(0,10);if(d!=day){day=d;const h=document.createElement('h3');h.textContent=d;g.append(h)}
-const b=document.createElement('button');if(a.id==cur)b.className='sel';
-const m=document.createElement(!a.preview_type?'i':a.preview_type.startsWith('video')?'video':'img');
-if(a.preview_type){m.src='/media/'+a.id+'?v='+ver;m.muted=true;m.alt=''}else m.textContent='No preview';
-const n=document.createElement('span');n.textContent=a.title||a.file_name||'#'+a.id;b.append(m,n);b.onclick=()=>{cur=a.id;draw()};g.append(b)}
-edit()}
-function edit(){
-const a=list.find(x=>x.id==cur);f.hidden=!a;$('#none').hidden=!!a;if(!a)return;
-f.reset();pend=null;for(const k of ['title','description','keywords','format','price','resolution','duration'])f.elements[k].value=a[k]||'';
-$('#cat').value=['vid','ani'].includes(a.category)?'vid':'vec';fill();$('#sub').value=a.subcategory||'';
-$('#info').textContent=`Upload ID: ${a.id} `;
-$('#pn').textContent=a.preview_type?' (added)':' (missing)';$('#mn').textContent=': '+(a.file_name||'missing');
-$('#tog').textContent=st(a)=='draft'?'Publish':'Unpublish';$('#dl').hidden=!a.file_name;$('#dlp').hidden=!a.preview_type;big(a.preview_type&&'/media/'+a.id+'?v='+ver,a.preview_type?.startsWith('video'))}
-function big(src,video){const box=$('#big');box.textContent='';if(!src)return;const m=document.createElement(video?'video':'img');m.src=src;if(video)m.controls=m.muted=true;else m.alt='Preview';box.append(m)}
-let pend=null;
-const pick=x=>{pend=x;big(URL.createObjectURL(x),x.type.startsWith('video'))};
-f.elements.preview.onchange=e=>{const x=e.target.files[0];if(x&&isPrev(x)){pick(x);if(x.type.startsWith('image'))size(x).then(r=>f.elements.resolution.value=r)}else{e.target.value='';if(x)say('Preview must be JPG, PNG, WebP, MP4 or WebM')}};
-f.elements.master.onchange=async e=>{const x=e.target.files[0],a=list.find(v=>v.id==cur);
-if(isVid(x)){try{f.elements.resolution.value=await size(x);f.elements.duration.value=await length(x);pick(await clip(x));say('Preview ready. Press Save.')}catch(err){fail(err)}return}
-if(!isZip(x))return;
-try{const z=await unzip(x);if(!f.elements.format.value)f.elements.format.value=formats(z.names);if(!pend&&!a.preview_type&&z.preview)pick(z.preview.type.startsWith('video')?await clip(z.preview):z.preview);if(z.preview?.type.startsWith('video')){f.elements.resolution.value=await size(z.preview);f.elements.duration.value=await length(z.preview)}}catch{say('Could not read this ZIP')}};
-for(const box of document.querySelectorAll('.files label')){const input=box.querySelector('input');
-for(const ev of ['dragover','dragleave','drop'])box.addEventListener(ev,e=>{e.preventDefault();box.classList.toggle('on',ev=='dragover');if(ev=='drop'){const t=new DataTransfer();t.items.add(e.dataTransfer.files[0]);input.files=t.files;input.dispatchEvent(new Event('change'))}})}
-for(const ev of ['dragover','drop'])addEventListener(ev,e=>e.preventDefault());
-async function size(file){
-if(file.type.startsWith('image')){const b=await createImageBitmap(file);return b.width+' × '+b.height}
-return new Promise(ok=>{const v=document.createElement('video');v.onloadedmetadata=()=>ok(v.videoWidth+' × '+v.videoHeight);v.onerror=()=>ok('');v.src=URL.createObjectURL(file)})}
-const EXT={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',mp4:'video/mp4',webm:'video/webm'};
-const ext=n=>n.split('.').pop().toLowerCase();
-const isZip=x=>x&&ext(x.name)=='zip';
-// Reads a ZIP: returns the file list and the first image (or video) as a preview
-async function unzip(zip){
-const buf=await zip.arrayBuffer(),v=new DataView(buf);let e=buf.byteLength-22;
-while(e>=0&&v.getUint32(e,true)!=0x06054b50)e--;
-if(e<0)return{names:[]};
-let p=v.getUint32(e+16,true);const items=[];
-for(let n=v.getUint16(e+10,true);n>0;n--){
-const len=v.getUint16(p+28,true),name=new TextDecoder().decode(new Uint8Array(buf,p+46,len));
-if(!/(^|\/)(__MACOSX|\._)/.test(name))items.push({name,method:v.getUint16(p+10,true),size:v.getUint32(p+20,true),at:v.getUint32(p+42,true)});
-p+=46+len+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
-const names=items.map(x=>x.name),hit=items.find(x=>EXT[ext(x.name)]?.startsWith('image'))||items.find(x=>EXT[ext(x.name)]);
-if(!hit)return{names};
-const start=hit.at+30+v.getUint16(hit.at+26,true)+v.getUint16(hit.at+28,true);
-let data=new Blob([buf.slice(start,start+hit.size)]);
-if(hit.method==8)data=await new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
-else if(hit.method!=0)return{names};
-return{names,preview:new File([data],hit.name.split('/').pop(),{type:EXT[ext(hit.name)]})}}
-// Watermark: the site logo, tiled. Falls back to the name if the logo can't load
-const LOGO=new Image();LOGO.src='/logo.svg';
-function stamp(x,w,h){
-const ok=LOGO.complete&&LOGO.naturalWidth,lw=Math.max(110,w*.34),lh=lw*204/1056,r=Math.hypot(w,h)/2;
-x.save();x.translate(w/2,h/2);x.rotate(-Math.PI/7);x.globalAlpha=.45;x.shadowColor='#fff';x.shadowBlur=Math.max(3,lw/40);
-x.font='bold '+Math.round(lh*.8)+'px sans-serif';x.fillStyle='#4F46E5';
-for(let i=0,y=-r;y<r;y+=lh*3.2,i++)for(let z=-r-(i%2)*lw*.7;z<r;z+=lw*1.4){if(ok)x.drawImage(LOGO,z,y,lw,lh);else x.fillText('UseMyStock',z,y+lh)}
-x.restore()}
-// Shrinks an image to 1200px and tiles the watermark on it
-async function watermark(file){
-if(!file.type.startsWith('image')||!$('#mark').checked)return file;
-await LOGO.decode().catch(()=>{});
-const img=await createImageBitmap(file),k=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement('canvas');
-const w=c.width=Math.round(img.width*k),h=c.height=Math.round(img.height*k),x=c.getContext('2d');
-x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
-stamp(x,w,h);
-const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));
-return new File([blob],'preview.jpg',{type:'image/jpeg'})}
-const isVid=x=>x&&['mp4','mov','webm','m4v'].includes(ext(x.name));
-// Records a small, silent, watermarked copy of the whole video (plays in real time)
-async function clip(file){
-say('Making video preview… this takes as long as the video. Keep this tab visible.');
-const v=document.createElement('video');v.muted=v.playsInline=true;v.preload='auto';
-const url=URL.createObjectURL(file);
-await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('This browser cannot read the video. Use an H.264 MP4, or add a preview yourself.'));v.src=url});
-const k=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
-const w=c.width=2*Math.round(v.videoWidth*k/2),h=c.height=2*Math.round(v.videoHeight*k/2),x=c.getContext('2d');await LOGO.decode().catch(()=>{});
-const paint=()=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.drawImage(v,0,0,w,h);stamp(x,w,h)};
-const type=['video/mp4;codecs=avc1','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-const rec=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:Math.min(1500000,Math.floor(160e6/(isFinite(v.duration)&&v.duration||60)))}),parts=[];
-rec.ondataavailable=e=>parts.push(e.data);const done=new Promise(ok=>rec.onstop=ok);
-paint();await v.play();rec.start();
-await new Promise(ok=>{const tick=()=>{if(v.ended)return ok();paint();if(isFinite(v.duration))say('Making video preview… '+Math.min(99,Math.round(v.currentTime/v.duration*100))+'% (keep this tab visible)');requestAnimationFrame(tick)};tick()});
-const poster=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));
-rec.stop();await done;v.pause();URL.revokeObjectURL(url);
-const mime=type.split(';')[0];
-const out=new File(parts,'preview.'+mime.split('/')[1],{type:mime});out.poster=poster;return out}
-function length(file){return new Promise(ok=>{const v=document.createElement('video');v.preload='metadata';
-v.onloadedmetadata=()=>{const t=Math.round(v.duration);URL.revokeObjectURL(v.src);ok(isFinite(t)?Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):'')};v.onerror=()=>ok('');v.src=URL.createObjectURL(file)})}
-const formats=names=>[...new Set(names.map(n=>ext(n).toUpperCase()).filter(x=>['AI','EPS','SVG','JPG','PNG','MP4','MOV','WEBM'].includes(x)))].join(', ');
-const isPrev=x=>/^(image\/(jpeg|png|webp)|video\/(mp4|webm))$/.test(x.type);
-async function upload(files){
-const groups={};
-for(const x of files){const n=x.name.replace(/\.[^.]+$/,''),k=isPrev(x)&&x.type.startsWith('image')?'preview':'master';(groups[n]||={})[k]=x}
-for(const [n,p] of Object.entries(groups)){
-if(tooBig(p.master)||tooBig(p.preview))throw new Error(n+': each file must be 100 MB or smaller');
-say('Uploading '+n+'…');const d=new FormData();d.set('title',n);
-if(isZip(p.master)){const z=await unzip(p.master).catch(()=>({names:[]}));d.set('format',formats(z.names));if(z.preview?.type.startsWith('video')){d.set('resolution',await size(z.preview));d.set('duration',await length(z.preview))}if(!p.preview&&z.preview)p.preview=z.preview.type.startsWith('video')?await clip(z.preview):z.preview}
-if(isVid(p.master)){d.set('category','vid');d.set('format',ext(p.master.name).toUpperCase());d.set('resolution',await size(p.master).catch(()=>''));d.set('duration',await length(p.master));if(!p.preview){const c=await clip(p.master).catch(e=>(alert(e.message),null));if(c){d.set('preview',c);d.set('poster',c.poster,'poster.jpg')}}}
-if(p.preview){if(p.preview.type.startsWith('image')&&!isVid(p.master))d.set('resolution',await size(p.preview).catch(()=>''));if(p.preview.type.startsWith('video'))d.set('category','vid');{const out=await watermark(p.preview);d.set('preview',out);if(out.poster)d.set('poster',out.poster,'poster.jpg')}}
-if(p.master)d.set('master',p.master);
-cur=await store(null,d)}
-tab='draft';ver=Date.now();await load();say('Uploaded')}
-$('#up').onchange=e=>{upload([...e.target.files]).catch(fail);e.target.value=''};
-for(const ev of ['dragover','dragleave','drop'])$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.toggle('on',ev=='dragover');if(ev=='drop')upload([...e.dataTransfer.files]).catch(fail)});
-f.onsubmit=async e=>{e.preventDefault();const a=list.find(x=>x.id==cur),d=new FormData(f),tog=e.submitter?.value=='toggle';
-const next=tog?(st(a)=='draft'?'published':'draft'):st(a);d.set('status',next);
-try{say('Saving…');if(pend){const out=await watermark(pend);d.set('preview',out);if(out.poster)d.set('poster',out.poster,'poster.jpg')}
-await store(cur,d);tab=next;ver=Date.now();await load();say('Saved')}catch(x){fail(x)}};
-$('#dl').onclick=async()=>{try{const r=await api('assets/'+cur),l=document.createElement('a');l.href=URL.createObjectURL(await r.blob());l.download=list.find(x=>x.id==cur).file_name;l.click()}catch(x){fail(x)}};
-$('#dlp').onclick=async()=>{try{const b=await(await fetch('/media/'+cur+'?v='+ver)).blob(),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='usemystock-'+cur+'-preview.'+b.type.split('/')[1].replace('jpeg','jpg');l.click()}catch(x){fail(x)}};
-$('#del').onclick=async()=>{if(!confirm('Delete #'+cur+' permanently?'))return;try{await api('assets/'+cur,{method:'DELETE'});cur=null;await load();say('Deleted')}catch(x){fail(x)}};
-const sp=$('#split');let side=380;
-function wide(w){side=Math.max(300,Math.min(w,innerWidth-340,800));$('#panel').style.setProperty('--side',side+'px');try{localStorage.setItem('side',side)}catch{}}
-try{const w=+localStorage.getItem('side');if(w)wide(w)}catch{}
-sp.onpointerdown=e=>{e.preventDefault();sp.setPointerCapture(e.pointerId)};
-sp.onpointermove=e=>{if(sp.hasPointerCapture(e.pointerId))wide($('#panel').getBoundingClientRect().right-16-e.clientX)};
-sp.onkeydown=e=>{const d={ArrowLeft:20,ArrowRight:-20}[e.key];if(d)wide(side+d)};
-$('#login').onsubmit=e=>{e.preventDefault();pw=$('#pw').value;say('');load().catch(fail)};
+const q=$('#q').value.trim().toLowerCase();
+$('#tabs').innerHTML=Object.entries(TABS).map(([x,v])=>`<button data-tab="${x}" aria-pressed="${x==k&&!g&&!s}">${v[0]}</button>`).join('');
+const L=A.filter(a=>TABS[k][1](a)&&(!g||grp(a)==g)&&(!s||a.subcategory==s)&&[a.id,a.title,a.keywords,a.format,a.subcategory].join(' ').toLowerCase().includes(q));
+$('#list').innerHTML=L.map(card).join('')||'<p class="mut">No assets here yet.</p>';
+}
+const MAIL='mystock.com40@gmail.com',mail=`<a href="mailto:${MAIL}">${MAIL}</a>`;
+const MOR='Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns.';
+const PAGES=['About Us','License Agreement','Terms & Conditions','Privacy Policy','Refund Policy','My Downloads','Contact Support'];
+const sec=(n,h,items)=>`<h4>${n}. ${h}</h4><ul>${items.map(([b,x])=>`<li><b>${b}:</b> ${x}</li>`).join('')}</ul>`;
+const note=x=>`<div class="note">${x}</div>`;
+const DOCS={
+'About Us':()=>note('UseMyStock is an independent digital creative marketplace from Bangladesh.')+
+sec(1,'Who We Are',[['UseMyStock','An independent digital creative marketplace (https://usemystock.com).'],['Founder','Founded and operated by graphic and motion designer Parvej Miah in Bangladesh.']])+
+sec(2,'What We Offer',[['Ready-to-use library','Editable POD t-shirt designs, vector clipart, illustrations, print templates and 4K motion graphics.'],['Made for','Content creators, YouTubers, print-on-demand sellers and businesses worldwide.']])+
+sec(3,'Our Mission',[['Quality','Studio-quality, 100% original, royalty-free commercial assets.'],['Value','Affordable prices with instant digital delivery.']]),
+'License Agreement':()=>note('<b>In short:</b> use our files in your own projects and products. Do not share or resell the source files.')+
+sec(1,'What You CAN Do (Allowed)',[['Projects','Unlimited commercial and personal projects.'],['Print-on-Demand','POD merchandise such as t-shirts, mugs and posters.'],['Video','YouTube and social media videos.'],['Client work','Work you create for clients, and websites.']])+
+sec(2,'What You CANNOT Do (Prohibited)',[['No reselling','Do not resell, redistribute or sub-license our raw source files (AI, EPS, SVG, 4K MP4).'],['No re-uploading','Do not upload them to other stock marketplaces or freebie sites.'],['No ownership claims','Do not claim copyright ownership of our files.']])+
+sec(3,'Download Limit',[['Up to 10 downloads','Each purchase grants up to 10 file downloads, to prevent unauthorized link sharing.']]),
+'Terms & Conditions':()=>note('UseMyStock is owned and operated by <b>Parvej Miah</b>.')+
+sec(1,'Overview & Ownership',[['Website','UseMyStock (https://usemystock.com) is owned and operated by Parvej Miah.'],['Products','Instant-download digital vector graphics, POD artwork and 4K motion assets.']])+
+sec(2,'Payment Processing (Merchant of Record)',[['Paddle.com',MOR],['Taxes','Paddle handles global sales taxes/VAT and invoicing.']])+
+sec(3,'Account & Download Policy',[['Guest Checkout','No customer account registration is required.'],['Access','Buyers receive instant download access via email and our "My Downloads" lookup tool.'],['Fair use','Up to 10 downloads per purchased item.']])+
+sec(4,'License & Refunds',[['License','Your use of the files is covered by our License Agreement.'],['Refunds','Purchases are covered by our 30-day Refund Policy.']])+
+note('<b>Copyright & DMCA Policy:</b> All designs and motion assets on UseMyStock are 100% originally created by Parvej Miah. If anyone believes their copyright is infringed, please send a formal notice with proof of ownership to '+mail+' before taking third-party action.'),
+'Privacy Policy':()=>note('<b>In short:</b> we collect very little, and we never sell it.')+
+sec(1,'Information We Collect',[['Checkout','Only your email address and order reference, solely to deliver download links, license receipts and customer support.'],['Forms','If you send a support message, we keep what you type so we can reply.']])+
+sec(2,'Payment Security',[['No card data','UseMyStock never sees, processes or stores your credit card or banking details.'],['Paddle.com','All payment data is encrypted and handled exclusively by Paddle.com.']])+
+sec(3,'Data Protection (GDPR)',[['No selling','We never sell or rent your email to third parties.'],['Deletion','You may request deletion of your order email records anytime by contacting '+mail+'.']]),
+'Refund Policy':()=>note('<b>30-day money-back guarantee:</b> ask within 30 days of purchase for a full refund.')+
+sec(1,'Full Refund Within 30 Days',[['Eligibility','You may request a full refund of any purchase within 30 days of the order date.'],['After a refund','The license for the refunded files ends, and you agree to stop using them.']])+
+sec(2,'How to Request',[['Paddle','Use the link in your Paddle receipt email, or visit <a href="https://paddle.net" target="_blank" rel="noopener">paddle.net</a>.'],['Email us','Or write to '+mail+' with your order email and Paddle Order ID. We reply within 24 hours.']])+
+sec(3,'Payments and Returns',[['Merchant of Record',MOR]])};
+function legal(p){
+let body;
+if(DOCS[p])body=DOCS[p]();
+else if(p=='My Downloads')body=`<form id="mdf"><label>Enter the email address used during checkout<input type="email" required placeholder="you@example.com"></label><button>Find My Downloads</button></form><div id="res" role="status"></div>`+note('Each purchase includes <b>up to 10 free re-downloads</b> via your checkout email. For manual help or a download limit reset, contact '+mail+' with your Paddle Order Receipt.');
+else body=note(`<b>Official Support Email:</b> ${mail} <button id="cp">Copy Email</button><br><b>Response Time:</b> Within 24 hours (7 days a week)<br><b>Business Operator:</b> Parvej Miah (UseMyStock, Bangladesh)`)+`<h4>Send Support Message</h4><form id="spf"><label>Name<input required maxlength="200"></label><label>Email<input type="email" required></label><label>Order ID (optional)<input maxlength="100"></label><label>Message<textarea rows="4" required maxlength="4000"></textarea></label><button>Send Message</button></form><div id="res" role="status"></div>`;
+show(`<div class="lh"><div><h3>${p=='My Downloads'?'Retrieve Your Purchased Files':p}</h3><span>Last Updated: December 2026</span></div><button aria-label="Close" onclick="d.close()">×</button></div><div class="lb">${body}</div>`);
+d.classList.add('lg');d.scrollTop=0;
+if($('#mdf'))$('#mdf').onsubmit=e=>{e.preventDefault();$('#res').innerHTML=note('Automatic lookup is not active yet. Please email '+mail+' with your Paddle Order Receipt and we will help you.')};
+if($('#cp'))$('#cp').onclick=e=>{const b=e.target;navigator.clipboard?.writeText(MAIL).then(()=>b.textContent='Copied').catch(()=>b.textContent='Select and copy the address')};
+if($('#spf'))$('#spf').onsubmit=e=>{e.preventDefault();const f=e.target,v=[...f.querySelectorAll('input,textarea')].map(x=>x.value),b=f.querySelector('button');b.disabled=true;
+fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:v[0],email:v[1],service:'Support message',details:v[3],extra:'Order ID: '+(v[2]||'-')})}).then(r=>{if(!r.ok)throw 0;f.reset();$('#res').innerHTML=note('Thank you. Your message has been received, and we will reply within 24 hours.')}).catch(()=>$('#res').innerHTML=note('Could not send. Please email '+mail+'.')).finally(()=>b.disabled=false)};
+}
+function show(h){d.classList.remove('lg');$('#m').innerHTML=h;d.showModal()}
+function checkout(a){
+show(`<div class="co"><h3>Guest Checkout</h3><div class="co-item">${media(a,'')}<div><b>${esc(a.title)}</b><div class="mut">Asset ID: #${+a.id}</div><div class="price">$${(+a.price).toFixed(2)}</div></div></div>
+<p class="co-lic"><b>Commercial License</b><br>A royalty-free commercial license is included with this purchase.</p>
+<form id="cof"><label>Email address<input type="email" required placeholder="you@example.com" autocomplete="email"></label><p class="mut">Your download link will be sent to this email.</p><label class="agree"><input type="checkbox" required> I agree to the Terms &amp; Conditions, License Agreement and Refund Policy.</label><button>Proceed to Secure Payment (Card / PayPal)</button></form><p id="com" role="status"></p></div>`);
+$('#cof').onsubmit=e=>{e.preventDefault();$('#com').textContent='Payment gateway verification is in progress. Instant automated checkout will be active shortly.'}}
+d.addEventListener('close',()=>$('#m').innerHTML='');
+$('.x').onclick=()=>d.close();
+for(const [ev,play] of [['mouseover',1],['mouseout',0]])document.addEventListener(ev,e=>{const p=e.target.closest('.pv'),v=p&&p.querySelector('video');if(v&&!p.contains(e.relatedTarget))play?v.play().catch(()=>{}):v.pause()});
+document.addEventListener('click',e=>{
+const t=e.target.closest('[data-g],[data-tab],[data-id],[data-kw],[data-page],#buy,#dl,#copy,#cl');if(!t)return;
+if(t.id=='buy'){const a=A.find(x=>'#asset-'+x.id==location.hash);if(a)checkout(a)}
+else if(t.id=='dl')$('#note').textContent='Download becomes available after payment.';
+else if(t.id=='cl')navigator.clipboard?.writeText(t.dataset.link).then(()=>t.textContent='Link copied').catch(()=>{});
+else if(t.id=='copy')navigator.clipboard?.writeText(t.dataset.n).then(()=>t.textContent='Copied').catch(()=>{});
+else if('kw' in t.dataset){k='all';g=s='';$('#q').value=t.dataset.kw;history.pushState('',document.title,'/');route();draw();$('#assets').scrollIntoView()}
+else if(t.dataset.tab){k=t.dataset.tab;g=s='';draw()}
+else if('g' in t.dataset){e.preventDefault();k='all';g=t.dataset.g;s=t.dataset.s||'';$('#q').value='';t.blur();if(location.hash)history.pushState('',document.title,'/');route();draw();$('#assets').scrollIntoView()}
+else if(t.dataset.id){if(t.dataset.buy){const a=A.find(x=>x.id==t.dataset.id);if(a)checkout(a)}else{location.hash='asset-'+t.dataset.id;route()}}
+else if(PAGES.includes(t.dataset.page))legal(t.dataset.page);
+else show(`<h3>${esc(t.dataset.page)}</h3><p class="mut">This page or link has not been added yet.</p>`);
+});
+let shown='';
+function route(){const h=location.hash.slice(1),m=/^asset-(\d+)$/.exec(h),a=m&&A.find(x=>x.id==m[1]);
+$('#detail').hidden=!a;$('main').hidden=!!a;
+if(!a){$('#detail').innerHTML='';shown=''}else if(shown!=h){shown=h;detail(a);scrollTo(0,0)}
+if(h&&!a)document.getElementById(h)?.scrollIntoView()}
+addEventListener('hashchange',route);route();
+$('#sf').onsubmit=e=>{e.preventDefault();g=s='';k='all';draw();$('#assets').scrollIntoView()};
+fetch('/api/assets').then(r=>r.ok?r.json():Promise.reject()).then(L=>{A=L;draw();const n=new URLSearchParams(location.search).get('asset')||(/^\/p\/(\d+)/.exec(location.pathname)||[])[1];if(n&&!location.hash)location.hash='asset-'+n;route()}).catch(()=>$('#list').textContent='Could not load assets. Please refresh.');
 </script></body></html>

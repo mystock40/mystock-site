@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
-Sitemap:https://usemystock.com/sitemap.xml
+Sitemap: https://usemystock.com/sitemap.xml

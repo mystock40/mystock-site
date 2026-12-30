@@ -5,7 +5,7 @@ const SCHEMA = [
 ];
 
 const json = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
-const MAX = 25 * 1024 * 1024; // KV limit per file
+const MAX = 100 * 1024 * 1024;
 let ready;
 const addColumn = async db => {
   for (const c of ["subcategory TEXT", "status TEXT DEFAULT 'published'", "resolution TEXT", "duration TEXT"]) {
@@ -35,15 +35,26 @@ export default {
 
       // Public previews only. Master files are never served here.
       if (path.startsWith("/media/") && m === "GET") {
-        const { value, metadata } = await env.FILES_KV.getWithMetadata("preview:" + Number(path.slice(7)), "arrayBuffer");
-        if (!value) return new Response("Not found", { status: 404 });
-        const headers = { "Content-Type": metadata.type, "Accept-Ranges": "bytes", "X-Content-Type-Options": "nosniff" };
+        const key = "preview:" + Number(path.slice(7));
+        let size, type, old;
+        const head = await env.R2_BUCKET.head(key);
+        if (head) { size = head.size; type = head.httpMetadata?.contentType; }
+        else {
+          const kv = await env.FILES_KV?.getWithMetadata(key, "arrayBuffer");
+          if (!kv?.value) return new Response("Not found", { status: 404 });
+          old = kv.value; size = old.byteLength; type = kv.metadata?.type;
+        }
+        const headers = { "Content-Type": type || "application/octet-stream", "Accept-Ranges": "bytes", "X-Content-Type-Options": "nosniff" };
+        let start = 0, end = size - 1, status = 200;
         const r = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get("Range") || "");
-        if (!r) return new Response(value, { headers });
-        const start = +r[1], end = Math.min(r[2] ? +r[2] : value.byteLength - 1, value.byteLength - 1);
-        if (start > end) return new Response(null, { status: 416 });
-        headers["Content-Range"] = `bytes ${start}-${end}/${value.byteLength}`;
-        return new Response(value.slice(start, end + 1), { status: 206, headers });
+        if (r) {
+          start = +r[1]; end = Math.min(r[2] ? +r[2] : end, end); status = 206;
+          if (start > end) return new Response(null, { status: 416 });
+          headers["Content-Range"] = `bytes ${start}-${end}/${size}`;
+        }
+        const body = old ? old.slice(start, end + 1)
+          : (await env.R2_BUCKET.get(key, r ? { range: { offset: start, length: end - start + 1 } } : undefined)).body;
+        return new Response(body, { status, headers });
       }
 
       if (path === "/api/orders" && m === "POST") {
@@ -66,21 +77,32 @@ export default {
           return json((await env.DB.prepare("SELECT * FROM assets ORDER BY id DESC").all()).results);
         }
 
+        const up = /^\/api\/admin\/assets\/(\d+)\/master$/.exec(path);
+        if (up && m === "PUT") {
+          const length = Number(req.headers.get("Content-Length"));
+          if (!length) return json({ error: "Empty file" }, 400);
+          if (length > MAX) return json({ error: "File must be 100 MB or smaller" }, 400);
+          const name = decodeURIComponent(req.headers.get("X-File-Name") || "file");
+          if (!await env.DB.prepare("SELECT id FROM assets WHERE id=?").bind(up[1]).first()) return json({ error: "Not found" }, 404);
+          await env.R2_BUCKET.put("master:" + up[1], req.body);
+          await env.DB.prepare("UPDATE assets SET file_name=? WHERE id=?").bind(name, up[1]).run();
+          return json({ ok: true });
+        }
+
         // POST /assets creates a draft, POST /assets/:id updates it
         const save = /^\/api\/admin\/assets(?:\/(\d+))?$/.exec(path);
         if (save && m === "POST") {
           const f = await req.formData();
           const preview = f.get("preview")?.size ? f.get("preview") : null;
-          const master = f.get("master")?.size ? f.get("master") : null;
-          if (preview && !/^(image\/(jpeg|png|webp)|video\/(mp4|webm))$/.test(preview.type)) return json({ error: "Preview must be JPG, PNG, WebP, MP4 or WebM" }, 400);
-          if (preview?.size > MAX || master?.size > MAX) return json({ error: "Each file must be 25 MB or smaller" }, 400);
+                    if (preview && !/^(image\/(jpeg|png|webp)|video\/(mp4|webm))$/.test(preview.type)) return json({ error: "Preview must be JPG, PNG, WebP, MP4 or WebM" }, 400);
+          if (preview?.size > MAX) return json({ error: "Preview must be 100 MB or smaller" }, 400);
 
           let id = save[1], a;
           if (id) {
             a = await env.DB.prepare("SELECT * FROM assets WHERE id=?").bind(id).first();
             if (!a) return json({ error: "Not found" }, 404);
           } else {
-            if (!preview && !master) return json({ error: "Choose a file" }, 400);
+            if (!preview && !f.get("title")) return json({ error: "Choose a file" }, 400);
             a = { title: "", description: "", keywords: "", category: "vec", subcategory: "", format: "", price: 0, preview_type: "", file_name: "", resolution: "", duration: "", status: "draft" };
           }
           for (const k of ["title", "description", "keywords", "category", "subcategory", "format", "price", "resolution", "duration", "status"]) {
@@ -89,7 +111,6 @@ export default {
           a.price = Number(a.price) || 0;
           a.status = a.status === "published" ? "published" : "draft";
           if (preview) a.preview_type = preview.type;
-          if (master) a.file_name = master.name;
           if (a.status === "published" && !(a.title && a.format && a.price > 0 && a.preview_type && a.file_name)) {
             return json({ error: "To publish, add title, file format, price, preview and master file" }, 400);
           }
@@ -98,8 +119,7 @@ export default {
           if (!id) {
             id = (await env.DB.prepare(`INSERT INTO assets (${cols}) VALUES (${cols.map(() => "?")}) RETURNING id`).bind(...vals).first()).id;
           }
-          if (preview) await env.FILES_KV.put("preview:" + id, await preview.arrayBuffer(), { metadata: { type: preview.type } });
-          if (master) await env.FILES_KV.put("master:" + id, await master.arrayBuffer());
+          if (preview) await env.R2_BUCKET.put("preview:" + id, preview, { httpMetadata: { contentType: preview.type } });
           if (save[1]) await env.DB.prepare(`UPDATE assets SET ${cols.map(c => c + "=?")} WHERE id=?`).bind(...vals, id).run();
           return json({ id: Number(id) });
         }
@@ -107,14 +127,15 @@ export default {
         const hit = /^\/api\/admin\/assets\/(\d+)$/.exec(path);
         if (hit && m === "GET") {
           const a = await env.DB.prepare("SELECT file_name FROM assets WHERE id=?").bind(hit[1]).first();
-          const body = a && await env.FILES_KV.get("master:" + hit[1], "stream");
+          const body = a && ((await env.R2_BUCKET.get("master:" + hit[1]))?.body || await env.FILES_KV?.get("master:" + hit[1], "stream"));
           if (!body) return json({ error: "Not found" }, 404);
           return new Response(body, { headers: { "Content-Type": "application/octet-stream", "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(a.file_name)}` } });
         }
         if (hit && m === "DELETE") {
           await env.DB.prepare("DELETE FROM assets WHERE id=?").bind(hit[1]).run();
-          await env.FILES_KV.delete("preview:" + hit[1]);
-          await env.FILES_KV.delete("master:" + hit[1]);
+          const keys = ["preview:" + hit[1], "master:" + hit[1]];
+          await env.R2_BUCKET.delete(keys);
+          for (const k of keys) await env.FILES_KV?.delete(k);
           return json({ ok: true });
         }
       }

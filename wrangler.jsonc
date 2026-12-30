@@ -4,7 +4,14 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public", "binding": "ASSETS" },
-  // No IDs: Wrangler creates the database and KV on first deploy
-  "d1_databases": [{ "binding": "DB", "database_name": "mystock-db" }],
-  "kv_namespaces": [{ "binding": "FILES_KV" }]
+  "d1_databases": [
+    { "binding": "DB", "database_name": "mystock-db", "database_id": "63e9d8ec-7c91-4406-a032-30b7bb535a59" }
+  ],
+  // Kept so files uploaded before R2 still work
+  "kv_namespaces": [
+    { "binding": "FILES_KV", "id": "789d58fd3f554e869690bea9e7b70aec" }
+  ],
+  "r2_buckets": [
+    { "binding": "R2_BUCKET", "bucket_name": "usemystock-files" }
+  ]
 }

@@ -16,7 +16,11 @@ nav button{background:none;color:#64748B;font-size:18px;border-radius:0;border-b
 #drop{text-align:center;border:2px dashed #A5B4FC;background:#EEF2FF;border-radius:14px;padding:24px;margin:14px 0;cursor:pointer}.on{outline:3px solid #6366F1}
 #mark{display:inline;width:auto;margin:0 6px 0 0}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}#grid h3{grid-column:1/-1;margin:10px 0 0;font-size:13px;color:#64748B}
-#grid button{background:#fff;color:#0F172A;border:1px solid #E2E8F0;padding:6px;min-width:0;font-weight:400}#grid button.sel{outline:3px solid #4F46E5}
+#grid .t{position:relative;background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:6px;min-width:0;cursor:pointer;user-select:none}#grid .t.sel{outline:3px solid #4F46E5;background:#EEF2FF}
+#grid .t input{position:absolute;top:8px;left:8px;width:18px;height:18px;margin:0;z-index:1;cursor:pointer}
+#tools,#bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}#tools input,#tools select,#bulk input{width:auto;margin:0}#q{flex:1;min-width:180px}
+#tools .k{background:#fff;color:#334155;border:1px solid #CBD5E1}#tools .k[aria-pressed=true]{background:#0F172A;color:#fff}
+#bulk{position:sticky;top:0;z-index:2;background:#1E1B4B;color:#fff;border-radius:10px;padding:10px}#bulk input{width:130px}
 #grid img,#grid video,#grid i{display:grid;place-items:center;width:100%;height:100px;object-fit:contain;font-style:normal;color:#94A3B8}
 #grid span{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .box{background:#EEF2FF;color:#3730A3;border-radius:8px;padding:10px;margin-bottom:12px;font-size:14px}
@@ -33,7 +37,13 @@ nav button{background:none;color:#64748B;font-size:18px;border-radius:0;border-b
 <div id="panel" hidden><main>
 <nav><button data-tab="draft"></button><button data-tab="published"></button><button data-tab="messages"></button></nav><div id="msgs" hidden></div>
 <label id="drop">⬆<br><b>Upload file</b><br><small>Drag &amp; drop or browse. A ZIP with a JPG or PNG inside gets its preview automatically. Max 100 MB per file.</small><input id="up" type="file" multiple hidden></label>
-<label><input type="checkbox" id="mark" checked>Add watermark to image previews automatically</label><div id="grid"></div></main><div id="split" role="separator" aria-orientation="vertical" aria-label="Resize side panel" tabindex="0"></div>
+<label><input type="checkbox" id="mark" checked>Add watermark to image previews automatically</label><div id="tools"><input id="q" type="search" placeholder="Search by title or file name" aria-label="Search by title or file name">
+<button type="button" class="k" data-k="all"></button><button type="button" class="k" data-k="image"></button><button type="button" class="k" data-k="video"></button>
+<select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+<button type="button" class="k" id="all">Select all (Ctrl+A)</button></div>
+<div id="bulk" hidden><b id="count"></b><input id="bprice" type="number" step="0.01" min="0" placeholder="Price (optional)" aria-label="Price for selected">
+<button type="button" id="bpub"></button><button type="button" id="bdel" style="background:#DC2626">Delete</button><button type="button" id="bclear" style="background:#475569">Clear</button></div>
+<div id="grid"></div></main><div id="split" role="separator" aria-orientation="vertical" aria-label="Resize side panel" tabindex="0"></div>
 <aside><p id="none">Upload a file or select one to edit it.</p>
 <form id="edit" hidden><div class="box" id="info"></div><div id="big"></div>
 <label>Title<input name="title"></label><label>Description<textarea name="description" rows="3"></textarea></label><label>Keywords<textarea name="keywords" rows="2"></textarea></label>
@@ -66,19 +76,41 @@ else{if(!d.has('title'))d.set('title',master.name);id=await post('assets');await
 return id}
 async function load(){list=await(await api('assets')).json();inbox=await(await api('orders')).json();$('#panel').hidden=false;$('#login').hidden=true;draw()}
 const st=a=>a.status||'published';
-function draw(){
-for(const b of document.querySelectorAll('nav button')){const t=b.dataset.tab;b.textContent=t=='messages'?'Messages '+inbox.length:(t=='draft'?'Uploads ':'Published ')+list.filter(a=>st(a)==t).length;b.setAttribute('aria-pressed',t==tab);b.onclick=()=>{tab=t;cur=null;draw()}}
-const msgs=tab=='messages',box=$('#msgs');box.hidden=!msgs;$('#drop').hidden=$('#grid').hidden=msgs;$('#mark').parentElement.hidden=msgs;
+let sel=new Set(),anchor=null,kind='all',busy=false;
+const isMovie=a=>a.preview_type?.startsWith('video')||['vid','ani'].includes(a.category);
+function visible(){
+const q=$('#q').value.trim().toLowerCase();
+const L=list.filter(a=>st(a)==tab&&(kind=='all'||(kind=='video')==!!isMovie(a))&&[a.id,a.title,a.file_name].join(' ').toLowerCase().includes(q));
+return $('#sort').value=='old'?L.reverse():L}
+function pick1(id){cur=anchor=id;sel=new Set(id?[id]:[])}
+// Click: one. Ctrl (or the box): add or remove. Shift: everything in between
+function choose(id,e){
+if(e.shiftKey&&anchor){const ids=visible().map(a=>a.id),x=ids.indexOf(anchor),y=ids.indexOf(id);for(const v of ids.slice(Math.min(x,y),Math.max(x,y)+1))sel.add(v)}
+else if(e.ctrlKey||e.metaKey||e.target.type=='checkbox'){sel.has(id)?sel.delete(id):sel.add(id);anchor=id}
+else pick1(id);
+cur=sel.size==1?[...sel][0]:null;draw(true)}
+function draw(keep){
+for(const b of document.querySelectorAll('nav button')){const t=b.dataset.tab;b.textContent=t=='messages'?'Messages '+inbox.length:(t=='draft'?'Uploads ':'Published ')+list.filter(a=>st(a)==t).length;b.setAttribute('aria-pressed',t==tab);b.onclick=()=>{tab=t;pick1(null);draw()}}
+const msgs=tab=='messages',box=$('#msgs');box.hidden=!msgs;$('#drop').hidden=$('#grid').hidden=msgs;$('#mark').parentElement.hidden=$('#tools').hidden=msgs;
 box.textContent=msgs&&!inbox.length?'No messages yet.':'';
 if(msgs)for(const o of inbox){const m=document.createElement('article');m.textContent=[o.created_at,o.name+' <'+o.email+'>',o.service,o.details,o.extra].filter(Boolean).join('\n');box.append(m)}
+const shown=visible(),ids=new Set(shown.map(a=>a.id));
+for(const v of [...sel])if(!ids.has(v))sel.delete(v);
+for(const b of document.querySelectorAll('[data-k]')){const x=b.dataset.k;
+b.textContent={all:'All',image:'Images',video:'Videos'}[x]+' '+list.filter(a=>st(a)==tab&&(x=='all'||(x=='video')==!!isMovie(a))).length;
+b.setAttribute('aria-pressed',x==kind)}
+$('#bulk').hidden=msgs||!sel.size;$('#count').textContent=sel.size+' selected';$('#bpub').textContent=tab=='draft'?'Publish selected':'Unpublish selected';$('#bprice').hidden=tab!='draft';
 const g=$('#grid');g.textContent='';let day='';
-for(const a of list.filter(a=>st(a)==tab)){
+for(const a of shown){
 const d=(a.created_at||'').slice(0,10);if(d!=day){day=d;const h=document.createElement('h3');h.textContent=d;g.append(h)}
-const b=document.createElement('button');if(a.id==cur)b.className='sel';
+const b=document.createElement('div');b.className='t'+(sel.has(a.id)?' sel':'');b.tabIndex=0;b.title=a.title||a.file_name||'';
+const c=document.createElement('input');c.type='checkbox';c.checked=sel.has(a.id);c.setAttribute('aria-label','Select #'+a.id);
 const m=document.createElement(!a.preview_type?'i':a.preview_type.startsWith('video')?'video':'img');
-if(a.preview_type){m.src='/media/'+a.id+'?v='+ver;m.muted=true;m.alt=''}else m.textContent='No preview';
-const n=document.createElement('span');n.textContent=a.title||a.file_name||'#'+a.id;b.append(m,n);b.onclick=()=>{cur=a.id;draw()};g.append(b)}
-edit()}
+if(a.preview_type){m.src='/media/'+a.id+'?v='+ver;m.muted=true;m.alt='';m.preload='metadata'}else m.textContent='No preview';
+const n=document.createElement('span');n.textContent=a.title||a.file_name||'#'+a.id;b.append(c,m,n);
+b.onclick=e=>choose(a.id,e);b.onkeydown=e=>{if(e.key=='Enter')choose(a.id,e)};g.append(b)}
+$('#none').textContent=sel.size>1?sel.size+' selected. Use the bar above the list to publish or delete them together.':'Upload a file or select one to edit it.';
+if(keep!==false)edit()}
 function edit(){
 const a=list.find(x=>x.id==cur);f.hidden=!a;$('#none').hidden=!!a;if(!a)return;
 f.reset();pend=null;for(const k of ['title','description','keywords','format','price','resolution','duration'])f.elements[k].value=a[k]||'';
@@ -188,29 +220,47 @@ const isPrev=x=>/^(image\/(jpeg|png|webp)|video\/(mp4|webm))$/.test(x.type);
 async function upload(files){
 const groups={};
 for(const x of files){const n=x.name.replace(/\.[^.]+$/,''),k=isPrev(x)&&x.type.startsWith('image')?'preview':'master';(groups[n]||={})[k]=x}
+const ids=[];
 for(const [n,p] of Object.entries(groups)){
 if(tooBig(p.master)||tooBig(p.preview))throw new Error(n+': each file must be 100 MB or smaller');
 say('Uploading '+n+'…');const d=new FormData();d.set('title',n);
 if(isZip(p.master)){const z=await unzip(p.master).catch(()=>({names:[]}));d.set('format',formats(z.names));if(z.preview?.type.startsWith('video')){d.set('resolution',await size(z.preview));d.set('duration',await length(z.preview))}if(!p.preview&&z.preview)p.preview=z.preview.type.startsWith('video')?await clip(z.preview):z.preview}
+if(p.master&&!isZip(p.master)&&!isVid(p.master))d.set('format',ext(p.master.name).toUpperCase());
 if(isVid(p.master)){d.set('category','vid');d.set('format',ext(p.master.name).toUpperCase());d.set('resolution',await size(p.master).catch(()=>''));d.set('duration',await length(p.master));if(!p.preview){const c=await clip(p.master).catch(e=>(alert(e.message),null));if(c){d.set('preview',c);d.set('poster',c.poster,'poster.jpg')}}}
 if(p.preview){if(p.preview.type.startsWith('image')&&!isVid(p.master))d.set('resolution',await size(p.preview).catch(()=>''));if(p.preview.type.startsWith('video'))d.set('category','vid');{const out=await watermark(p.preview);d.set('preview',out);if(out.poster)d.set('poster',out.poster,'poster.jpg')}}
 if(p.master)d.set('master',p.master);
-cur=await store(null,d)}
-tab='draft';ver=Date.now();await load();say('Uploaded')}
+ids.push(await store(null,d))}
+tab='draft';kind='all';$('#q').value='';sel=new Set(ids);cur=ids.length==1?ids[0]:null;ver=Date.now();await load();say('Uploaded')}
 $('#up').onchange=e=>{upload([...e.target.files]).catch(fail);e.target.value=''};
 for(const ev of ['dragover','dragleave','drop'])$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.toggle('on',ev=='dragover');if(ev=='drop')upload([...e.dataTransfer.files]).catch(fail)});
 f.onsubmit=async e=>{e.preventDefault();const a=list.find(x=>x.id==cur),d=new FormData(f),tog=e.submitter?.value=='toggle';
 const next=tog?(st(a)=='draft'?'published':'draft'):st(a);d.set('status',next);
 try{say('Saving…');if(pend){const out=await watermark(pend);d.set('preview',out);if(out.poster)d.set('poster',out.poster,'poster.jpg')}
-await store(cur,d);tab=next;ver=Date.now();await load();say('Saved')}catch(x){fail(x)}};
+const after=next!=st(a)?visible().find(x=>x.id!=cur)?.id||null:cur;
+await store(cur,d);pick1(after);ver=Date.now();await load();say('Saved')}catch(x){fail(x)}};
 $('#dl').onclick=async()=>{try{const r=await api('assets/'+cur),l=document.createElement('a');l.href=URL.createObjectURL(await r.blob());l.download=list.find(x=>x.id==cur).file_name;l.click()}catch(x){fail(x)}};
 $('#dlp').onclick=async()=>{try{const b=await(await fetch('/media/'+cur+'?v='+ver)).blob(),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='usemystock-'+cur+'-preview.'+b.type.split('/')[1].replace('jpeg','jpg');l.click()}catch(x){fail(x)}};
-$('#del').onclick=async()=>{if(!confirm('Delete #'+cur+' permanently?'))return;try{await api('assets/'+cur,{method:'DELETE'});cur=null;await load();say('Deleted')}catch(x){fail(x)}};
+$('#del').onclick=async()=>{if(!confirm('Delete #'+cur+' permanently?'))return;try{await api('assets/'+cur,{method:'DELETE'});pick1(null);await load();say('Deleted')}catch(x){fail(x)}};
 const sp=$('#split');let side=380;
 function wide(w){side=Math.max(300,Math.min(w,innerWidth-340,800));$('#panel').style.setProperty('--side',side+'px');try{localStorage.setItem('side',side)}catch{}}
 try{const w=+localStorage.getItem('side');if(w)wide(w)}catch{}
 sp.onpointerdown=e=>{e.preventDefault();sp.setPointerCapture(e.pointerId)};
 sp.onpointermove=e=>{if(sp.hasPointerCapture(e.pointerId))wide($('#panel').getBoundingClientRect().right-16-e.clientX)};
 sp.onkeydown=e=>{const d={ArrowLeft:20,ArrowRight:-20}[e.key];if(d)wide(side+d)};
+$('#q').oninput=$('#sort').onchange=()=>draw();
+for(const b of document.querySelectorAll('[data-k]'))b.onclick=()=>{kind=b.dataset.k;pick1(null);draw()};
+const selectAll=()=>{sel=new Set(visible().map(a=>a.id));cur=sel.size==1?[...sel][0]:null;draw()};
+$('#all').onclick=selectAll;$('#bclear').onclick=()=>{pick1(null);draw()};
+addEventListener('keydown',e=>{if($('#panel').hidden||tab=='messages'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!='checkbox')return;
+if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='a'){e.preventDefault();selectAll()}else if(e.key=='Escape'){pick1(null);draw()}});
+// Runs one action on every selected item and reports the ones that failed
+async function bulk(word,fn){
+if(busy)return;busy=true;const ids=[...sel],bad=[];let n=0;
+for(const id of ids){say(word+' '+(++n)+' of '+ids.length+'…');try{await fn(id);sel.delete(id)}catch(x){bad.push('#'+id+': '+x.message)}}
+busy=false;cur=sel.size==1?[...sel][0]:null;ver=Date.now();await load();
+say(bad.length?(ids.length-bad.length)+' done, '+bad.length+' failed. '+bad.slice(0,3).join(' | '):ids.length+' done')}
+$('#bpub').onclick=()=>{const status=tab=='draft'?'published':'draft',price=$('#bprice').value;
+bulk(status=='draft'?'Unpublishing':'Publishing',id=>{const d=new FormData();d.set('status',status);if(status=='published'&&price)d.set('price',price);return api('assets/'+id,{method:'POST',body:d})}).catch(fail)};
+$('#bdel').onclick=()=>{if(confirm('Delete '+sel.size+' items permanently?'))bulk('Deleting',id=>api('assets/'+id,{method:'DELETE'})).catch(fail)};
 $('#login').onsubmit=e=>{e.preventDefault();pw=$('#pw').value;say('');load().catch(fail)};
 </script></body></html>

@@ -43,6 +43,7 @@ nav button{background:none;color:#64748B;font-size:18px;border-radius:0;border-b
 <div class="files"><label>Watermarked preview<span id="pn"></span><input type="file" name="preview" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label><label>Master file, private (max 100 MB)<span id="mn"></span><input type="file" name="master"></label></div>
 <div class="act"><button name="do" value="save">Save</button><button name="do" value="toggle" id="tog"></button><button type="button" id="dl">Download</button><button type="button" id="dlp" style="grid-column:1/-1;background:#0D9488">Download preview (watermarked)</button><button type="button" id="del" style="background:#DC2626">Delete</button></div>
 </form></aside></div>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js"></script>
 <script>
 const $=s=>document.querySelector(s),f=$('#edit');
 let pw='',inbox=[],list=[],tab='draft',cur=null,ver=Date.now();
@@ -119,6 +120,27 @@ let data=new Blob([buf.slice(start,start+hit.size)]);
 if(hit.method==8)data=await new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
 else if(hit.method!=0)return{names};
 return{names,preview:new File([data],hit.name.split('/').pop(),{type:EXT[ext(hit.name)]})}}
+// Preview with exactly the same length as the source, even on a slow computer
+async function exactClip(v,c,paint){
+const length=v.duration,config={codec:'avc1.42E01F',width:c.width,height:c.height,bitrate:Math.min(1500000,Math.floor(160e6/length)),framerate:30};
+if(!window.VideoEncoder||!window.Mp4Muxer||!v.requestVideoFrameCallback||!isFinite(length)||!(await VideoEncoder.isConfigSupported(config)).supported)return null;
+const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:c.width,height:c.height},fastStart:'in-memory'});
+let failed=null;const enc=new VideoEncoder({output:(chunk,meta)=>muxer.addVideoChunk(chunk,meta),error:e=>failed=e});enc.configure(config);
+let last=-1,count=0,poster=null;const step=1/30;
+const add=(t,d)=>{const f=new VideoFrame(c,{timestamp:Math.round(t*1e6),duration:Math.round(d*1e6)});enc.encode(f,{keyFrame:count++%60==0});f.close();last=t};
+v.style.cssText='position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:.01';document.body.append(v);
+try{
+await new Promise((ok,no)=>{
+const frame=(now,m)=>{const t=last<0?0:m.mediaTime;
+if(t-last>=step*.9&&t<length-step){paint();add(t,step);if(!poster&&t>=length/2)poster=new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+say('Making video preview… '+Math.min(99,Math.round(t/length*100))+'% (keep this tab visible)')}
+if(!v.ended)v.requestVideoFrameCallback(frame)};
+v.onended=ok;v.onerror=no;v.requestVideoFrameCallback(frame);v.play().catch(no)});
+paint();const end=Math.max(last+.001,length-step);add(end,length-end);
+poster||=new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+await enc.flush();if(failed)throw failed;muxer.finalize();
+const out=new File([muxer.target.buffer],'preview.mp4',{type:'video/mp4'});out.poster=await poster;return out}
+finally{v.pause();v.onended=v.onerror=null;v.remove();if(enc.state!='closed')enc.close()}}
 // Watermark: the site logo, tiled. Falls back to the name if the logo can't load
 const LOGO=new Image();LOGO.src='/logo.svg';
 function stamp(x,w,h){
@@ -147,6 +169,9 @@ await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('This b
 const k=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
 const w=c.width=2*Math.round(v.videoWidth*k/2),h=c.height=2*Math.round(v.videoHeight*k/2),x=c.getContext('2d');await LOGO.decode().catch(()=>{});
 const paint=()=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.drawImage(v,0,0,w,h);stamp(x,w,h)};
+const exact=await exactClip(v,c,paint).catch(e=>(console.warn(e),null));
+if(exact){URL.revokeObjectURL(url);return exact}
+v.currentTime=0;
 const type=['video/mp4;codecs=avc1','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
 const rec=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:Math.min(1500000,Math.floor(160e6/(isFinite(v.duration)&&v.duration||60)))}),parts=[];
 rec.ondataavailable=e=>parts.push(e.data);const done=new Promise(ok=>rec.onstop=ok);

@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="p:domain_verify" content="4704fae4738cd82d393728fd69cb9031"/>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UseMyStock</title>
@@ -141,6 +140,7 @@ header .w{min-height:88px}header .logo img{height:54px;width:auto;max-width:min(
 footer .logo{display:inline-flex;background:#fff;border-radius:12px;padding:10px 16px;margin-bottom:12px}footer .logo img{height:36px;max-width:min(200px,62vw)}
 @media(max-width:600px){header .logo img{height:36px}header nav{gap:0 16px;font-size:14px}header nav a,header .dd>button{padding:5px 0}}
 .share a{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 14px;font-weight:600}.share a:hover{border-color:var(--ind)}
+.vb{position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:6px;color:#fff;font-family:inherit;font-size:14px;font-weight:700;line-height:1;font-style:normal;padding:5px 8px;border-radius:7px;background:#0F172A99;pointer-events:none}.vb svg{width:20px;height:20px}
 </style></head>
 <body><header><div class="w"><a class="logo" href="#home"><img src="/logo.svg" alt="UseMyStock" class="h-9 w-auto" onerror="this.parentNode.innerHTML='<b>Use</b><b>My</b><b>Stock</b>'"></a>
 <nav><a href="#home">Home</a><span class="dd"><button>POD & Vectors ▾</button><div><button data-g="vec">All POD & Vectors</button><button data-g="vec" data-s="POD related">POD related</button><button data-g="vec" data-s="Clipart & illustration">Clipart & illustration</button><button data-g="vec" data-s="Backgrounds/Textures">Backgrounds/Textures</button><button data-g="vec" data-s="Signs/Symbols">Signs/Symbols</button><button data-g="vec" data-s="Business/Finance">Business/Finance</button><button data-g="vec" data-s="Holidays">Holidays</button><button data-g="vec" data-s="Template & Print">Template & Print</button></div></span><span class="dd"><button>Motion Graphics ▾</button><div><button data-g="vid">All Motion Graphics</button><button data-g="vid" data-s="Backgrounds/Textures">Backgrounds/Textures</button><button data-g="vid" data-s="Holidays concept">Holidays concept</button><button data-g="vid" data-s="Technology">Technology</button><button data-g="vid" data-s="Business/Finance">Business/Finance</button><button data-g="vid" data-s="Abstract">Abstract</button><button data-g="vid" data-s="Religion">Religion</button><button data-g="vid" data-s="Animated art">Animated art</button><button data-g="vid" data-s="Text animation">Text animation</button></div></span><a href="#contact">Contact</a></nav>
@@ -193,7 +193,11 @@ const grp=a=>['vid','ani'].includes(a.category)?'vid':'vec';
 const gn=a=>grp(a)=='vid'?'Motion Graphics':'POD & Vectors';
 const isV=a=>a.preview_type.startsWith('video');
 const media=(a,x)=>isV(a)?`<video src="/media/${+a.id}#t=0.1" muted loop playsinline preload="metadata" ${x}></video>`:`<img src="/media/${+a.id}" alt="${esc(a.title)}" loading="lazy">`;
-const tile=a=>`<button class="pv" data-id="${+a.id}" aria-label="View ${esc(a.title)}" title="${esc(a.title)}">${media(a,'')}<span>${esc(a.title)}</span></button>`;
+// Corner label for videos: icon, quality of the main file and its real length
+function badge(a){const px=Math.max(0,...String(a.resolution||'').split(/\D+/).map(Number));
+const q=px>=3840?'4K':px>=1920?'HD':'';
+return `<em class="vb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor"/></svg>${[q,esc(a.duration)].filter(Boolean).join(' ')}</em>`}
+const tile=a=>`<button class="pv" data-id="${+a.id}" aria-label="View ${esc(a.title)}" title="${esc(a.title)}">${media(a,'')}${isV(a)?badge(a):''}<span>${esc(a.title)}</span></button>`;
 const card=a=>`<article class="card asset">${tile(a)}<small>ID: #${+a.id} • ${esc(a.format)}</small><div class="row"><span class="price">$${(+a.price).toFixed(2)}</span><button data-id="${+a.id}" data-buy="1">Buy Now</button></div></article>`;
 function share(a){
 const link=location.origin+'/p/'+a.id,u=encodeURIComponent(link),t=encodeURIComponent(a.title),img=encodeURIComponent(location.origin+(isV(a)?'/poster/':'/media/')+a.id);
@@ -205,12 +209,11 @@ const sim=A.filter(x=>x.id!=a.id&&grp(x)==grp(a)).sort((x,y)=>(y.subcategory==a.
 const date=a.created_at?new Date(a.created_at.replace(' ','T')+'Z').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'2-digit'}):'—';
 $('#detail').innerHTML=`<section class="w"><div class="dt"><div><div class="view">${media(a,'controls')}</div>
 <div class="meta"><div><small>Resolution</small>${esc(a.resolution||'—')}</div><div><small>File type</small>${esc(a.format)}</div>${a.duration?`<div><small>Duration (full video)</small>${esc(a.duration)}</div>`:''}</div></div>
-<div class="info"><div class="card"><small>One-time purchase</small><div class="price">$${(+a.price).toFixed(2)}</div><button class="wide" id="buy">Buy Now</button><button class="wide ghost" id="dl">Download</button><p id="note" role="status"></p></div>
+<div class="info"><div class="card"><small>One-time purchase</small><div class="price">$${(+a.price).toFixed(2)}</div><button class="wide" id="buy">Buy Now</button><button class="wide ghost" id="dl">Download</button><p id="note" role="status"></p><small>Share this design</small><div class="chips share">${share(a)}</div></div>
 <div class="card info"><b>Image details</b><div>Asset ID: <b>${+a.id}</b> <button class="ghost" id="copy" data-n="${+a.id}" style="padding:2px 10px">Copy</button></div>
 <div>${esc(a.title)}</div>${a.description?`<details><summary>See more</summary><p>${esc(a.description)}</p></details>`:''}
 <div><small>Upload date</small>${date}</div><div><small>Category</small>${gn(a)}${a.subcategory?' › '+esc(a.subcategory):''}</div>
 <div><small>License</small>Royalty-free commercial license</div><div class="who"><i>A</i>Admin</div></div></div></div>
-<h2>Share this design</h2><div class="chips share">${share(a)}</div>
 ${words.length?`<h2>Keywords</h2><div class="chips">${words.map(x=>`<button data-kw="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
 ${sim.length?`<h2>Similar assets</h2><div class="sim">${sim.map(tile).join('')}</div>`:''}</section>`}
 function draw(){

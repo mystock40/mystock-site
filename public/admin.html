@@ -73,7 +73,8 @@ const send=async()=>{if(!master?.size)return;say('Uploading '+master.name+'… k
 await api('assets/'+id+'/master',{method:'PUT',body:master,headers:{'X-File-Name':encodeURIComponent(master.name)}})};
 const post=async p=>(await(await api(p,{method:'POST',body:d})).json()).id;
 if(id){await send();await post('assets/'+id)}
-else{if(!d.has('title'))d.set('title',master.name);id=await post('assets');await send()}
+else{const temp=!d.has('title')&&!d.has('preview');if(temp)d.set('title',master.name);id=await post('assets');await send();
+if(temp){d.set('title','');await post('assets/'+id)}}
 return id}
 async function load(){list=await(await api('assets')).json();inbox=await(await api('orders')).json();$('#panel').hidden=false;$('#login').hidden=true;draw()}
 const st=a=>a.status||'published';
@@ -115,6 +116,7 @@ if(keep!==false)edit()}
 function edit(){still(list.find(x=>x.id==cur));
 const a=list.find(x=>x.id==cur);f.hidden=!a;$('#none').hidden=!!a;if(!a)return;
 f.reset();pend=null;for(const k of ['title','description','keywords','format','price','resolution','duration'])f.elements[k].value=a[k]||'';
+if(st(a)=='draft'&&a.file_name&&a.title==a.file_name.replace(/\.[^.]+$/,''))f.elements.title.value='';
 $('#cat').value=['vid','ani'].includes(a.category)?'vid':'vec';fill();$('#sub').value=a.subcategory||'';
 $('#info').textContent=`Upload ID: ${a.id} `;
 $('#pn').textContent=a.preview_type?' (added)':' (missing)';$('#mn').textContent=': '+(a.file_name||'missing');
@@ -224,7 +226,7 @@ for(const x of files){const n=x.name.replace(/\.[^.]+$/,''),k=isPrev(x)&&x.type.
 const ids=[];
 for(const [n,p] of Object.entries(groups)){
 if(tooBig(p.master)||tooBig(p.preview))throw new Error(n+': each file must be 100 MB or smaller');
-say('Uploading '+n+'…');const d=new FormData();d.set('title',n);
+say('Uploading '+n+'…');const d=new FormData();
 if(isZip(p.master)){const z=await unzip(p.master).catch(()=>({names:[]}));d.set('format',formats(z.names));if(z.preview?.type.startsWith('video')){d.set('resolution',await size(z.preview));d.set('duration',await length(z.preview))}if(!p.preview&&z.preview)p.preview=z.preview.type.startsWith('video')?await clip(z.preview):z.preview}
 if(p.master&&!isZip(p.master)&&!isVid(p.master))d.set('format',ext(p.master.name).toUpperCase());
 if(isVid(p.master)){d.set('category','vid');d.set('format',ext(p.master.name).toUpperCase());d.set('resolution',await size(p.master).catch(()=>''));d.set('duration',await length(p.master));if(!p.preview){const c=await clip(p.master).catch(e=>(alert(e.message),null));if(c){d.set('preview',c);d.set('poster',c.poster,'poster.jpg')}}}

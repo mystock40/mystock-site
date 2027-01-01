@@ -30,6 +30,7 @@ nav button{background:none;color:#64748B;font-size:18px;border-radius:0;border-b
 #split{align-self:stretch;cursor:col-resize;touch-action:none;display:grid;justify-content:center}#split::before{content:"";width:4px;border-radius:4px;background:#CBD5E1}#split:hover::before,#split:focus::before{background:#6366F1}
 @media(max-width:800px){#split{height:16px}#split::before{display:none}}
 #msgs article{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #E2E8F0;border-radius:10px;padding:12px;margin:10px 0}
+#drag{display:flex;gap:10px;align-items:center;margin-bottom:12px;font-size:12px;color:#64748B}#dimg{width:110px;border-radius:8px;cursor:grab;border:1px solid #CBD5E1}
 </style></head><body>
 <h1>UseMyStock Admin Panel</h1>
 <form id="login"><input type="password" id="pw" placeholder="Admin password" required><button>Log in</button></form>
@@ -42,10 +43,10 @@ nav button{background:none;color:#64748B;font-size:18px;border-radius:0;border-b
 <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
 <button type="button" class="k" id="all">Select all (Ctrl+A)</button></div>
 <div id="bulk" hidden><b id="count"></b><input id="bprice" type="number" step="0.01" min="0" placeholder="Price (optional)" aria-label="Price for selected">
-<button type="button" id="bpub"></button><button type="button" id="bdel" style="background:#DC2626">Delete</button><button type="button" id="bclear" style="background:#475569">Clear</button></div>
+<button type="button" id="bpub"></button><button type="button" id="bwm" style="background:#0D9488">Update watermark</button><button type="button" id="bdel" style="background:#DC2626">Delete</button><button type="button" id="bclear" style="background:#475569">Clear</button></div>
 <div id="grid"></div></main><div id="split" role="separator" aria-orientation="vertical" aria-label="Resize side panel" tabindex="0"></div>
 <aside><p id="none">Upload a file or select one to edit it.</p>
-<form id="edit" hidden><div class="box" id="info"></div><div id="big"></div>
+<form id="edit" hidden><div class="box" id="info"></div><div id="big"></div><div id="drag" hidden><img id="dimg" alt="Still picture of this item" draggable="true"><small>Drag this picture into another window or folder</small></div>
 <label>Title<input name="title"></label><label>Description<textarea name="description" rows="3"></textarea></label><label>Keywords<textarea name="keywords" rows="2"></textarea></label>
 <label>Category<select name="category" id="cat"><option value="vec">POD &amp; Vectors</option><option value="vid">Motion Graphics</option></select></label>
 <label>Subcategory<select name="subcategory" id="sub"></select></label>
@@ -111,7 +112,7 @@ const n=document.createElement('span');n.textContent=a.title||a.file_name||'#'+a
 b.onclick=e=>choose(a.id,e);b.onkeydown=e=>{if(e.key=='Enter')choose(a.id,e)};g.append(b)}
 $('#none').textContent=sel.size>1?sel.size+' selected. Use the bar above the list to publish or delete them together.':'Upload a file or select one to edit it.';
 if(keep!==false)edit()}
-function edit(){
+function edit(){still(list.find(x=>x.id==cur));
 const a=list.find(x=>x.id==cur);f.hidden=!a;$('#none').hidden=!!a;if(!a)return;
 f.reset();pend=null;for(const k of ['title','description','keywords','format','price','resolution','duration'])f.elements[k].value=a[k]||'';
 $('#cat').value=['vid','ani'].includes(a.category)?'vid':'vec';fill();$('#sub').value=a.subcategory||'';
@@ -128,7 +129,7 @@ if(!isZip(x))return;
 try{const z=await unzip(x);if(!f.elements.format.value)f.elements.format.value=formats(z.names);if(!pend&&!a.preview_type&&z.preview)pick(z.preview.type.startsWith('video')?await clip(z.preview):z.preview);if(z.preview?.type.startsWith('video')){f.elements.resolution.value=await size(z.preview);f.elements.duration.value=await length(z.preview)}}catch{say('Could not read this ZIP')}};
 for(const box of document.querySelectorAll('.files label')){const input=box.querySelector('input');
 for(const ev of ['dragover','dragleave','drop'])box.addEventListener(ev,e=>{e.preventDefault();box.classList.toggle('on',ev=='dragover');if(ev=='drop'){const t=new DataTransfer();t.items.add(e.dataTransfer.files[0]);input.files=t.files;input.dispatchEvent(new Event('change'))}})}
-for(const ev of ['dragover','drop'])addEventListener(ev,e=>e.preventDefault());
+for(const ev of ['dragover','drop'])addEventListener(ev,e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()});
 async function size(file){
 if(file.type.startsWith('image')){const b=await createImageBitmap(file);return b.width+' × '+b.height}
 return new Promise(ok=>{const v=document.createElement('video');v.onloadedmetadata=()=>ok(v.videoWidth+' × '+v.videoHeight);v.onerror=()=>ok('');v.src=URL.createObjectURL(file)})}
@@ -176,10 +177,10 @@ finally{v.pause();v.onended=v.onerror=null;v.remove();if(enc.state!='closed')enc
 // Watermark: the site logo, tiled. Falls back to the name if the logo can't load
 const LOGO=new Image();LOGO.src='/logo.svg';
 function stamp(x,w,h){
-const ok=LOGO.complete&&LOGO.naturalWidth,lw=Math.max(110,w*.34),lh=lw*204/1056,r=Math.hypot(w,h)/2;
-x.save();x.translate(w/2,h/2);x.rotate(-Math.PI/7);x.globalAlpha=.45;x.shadowColor='#fff';x.shadowBlur=Math.max(3,lw/40);
+const ok=LOGO.complete&&LOGO.naturalWidth,lw=Math.max(90,w*.24),lh=lw*204/1056,r=Math.hypot(w,h)/2;
+x.save();x.translate(w/2,h/2);x.rotate(-Math.PI/7);x.globalAlpha=.3;x.shadowColor='#fff';x.shadowBlur=Math.max(2,lw/60);
 x.font='bold '+Math.round(lh*.8)+'px sans-serif';x.fillStyle='#4F46E5';
-for(let i=0,y=-r;y<r;y+=lh*3.2,i++)for(let z=-r-(i%2)*lw*.7;z<r;z+=lw*1.4){if(ok)x.drawImage(LOGO,z,y,lw,lh);else x.fillText('UseMyStock',z,y+lh)}
+for(let i=0,y=-r;y<r;y+=lh*4.6,i++)for(let z=-r-(i%2)*lw;z<r;z+=lw*2){if(ok)x.drawImage(LOGO,z,y,lw,lh);else x.fillText('UseMyStock',z,y+lh)}
 x.restore()}
 // Shrinks an image to 1200px and tiles the watermark on it
 async function watermark(file){
@@ -262,5 +263,29 @@ say(bad.length?(ids.length-bad.length)+' done, '+bad.length+' failed. '+bad.slic
 $('#bpub').onclick=()=>{const status=tab=='draft'?'published':'draft',price=$('#bprice').value;
 bulk(status=='draft'?'Unpublishing':'Publishing',id=>{const d=new FormData();d.set('status',status);if(status=='published'&&price)d.set('price',price);return api('assets/'+id,{method:'POST',body:d})}).catch(fail)};
 $('#bdel').onclick=()=>{if(confirm('Delete '+sel.size+' items permanently?'))bulk('Deleting',id=>api('assets/'+id,{method:'DELETE'})).catch(fail)};
+// A still picture that can be dragged elsewhere (videos use their poster or a captured frame)
+function still(a){const box=$('#drag'),img=$('#dimg');box.hidden=!a?.preview_type;if(box.hidden)return;
+const video=a.preview_type.startsWith('video');img.onerror=null;
+if(video)img.onerror=()=>{img.onerror=null;const v=document.createElement('video');v.muted=true;v.preload='auto';v.onloadeddata=()=>{const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);if(cur==a.id)img.src=c.toDataURL('image/jpeg',.85)};v.src='/media/'+a.id+'?v='+ver+'#t=1'};
+img.src=(video?'/poster/':'/media/')+a.id+'?v='+ver;
+img.ondragstart=e=>e.dataTransfer.setData('DownloadURL','image/jpeg:usemystock-'+a.id+'.jpg:'+img.src)}
+// Dropped text replaces the box. Text labelled Title / Description / Keywords fills all three
+for(const k of ['title','description','keywords']){const box=f.elements[k];
+box.addEventListener('drop',e=>{const text=e.dataTransfer.getData('text/plain').trim();if(!text)return;e.preventDefault();
+const found={};const parts=text.split(/^[ \t*#]*(title|description|keywords?)[ \t*]*[:：][ \t*]*/im);
+for(let i=1;i<parts.length;i+=2){const n=parts[i].toLowerCase().replace(/^keyword$/,'keywords');found[n]=(parts[i+1]||'').trim()}
+if(Object.keys(found).length>1)for(const[n,v]of Object.entries(found))f.elements[n].value=v;else box.value=text;
+say('Text added. Press Save.')})}
+// Makes the preview again from the private master file, with the current watermark
+async function remake(id){
+const item=list.find(x=>x.id==id),name=item.file_name;if(!name)throw new Error('No master file');
+const e=ext(name),type=EXT[e]||(e=='mov'?'video/quicktime':'');
+let src=new File([await(await api('assets/'+id)).blob()],name,{type});
+if(e=='zip')src=(await unzip(src)).preview;
+if(!src||!(isVid(src)||src.type.startsWith('image')))throw new Error('Master has no picture or video. Add the preview by hand');
+const d=new FormData(),out=isVid(src)?await clip(src):await watermark(src);
+d.set('preview',out);if(out.poster)d.set('poster',out.poster,'poster.jpg');
+await api('assets/'+id,{method:'POST',body:d})}
+$('#bwm').onclick=()=>{if(!$('#mark').checked){say('Tick the watermark box first');return}bulk('Updating watermark (keep this tab visible)',remake).catch(fail)};
 $('#login').onsubmit=e=>{e.preventDefault();pw=$('#pw').value;say('');load().catch(fail)};
 </script></body></html>

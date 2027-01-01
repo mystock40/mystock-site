@@ -141,16 +141,29 @@ footer .logo{display:inline-flex;background:#fff;border-radius:12px;padding:10px
 @media(max-width:600px){header .logo img{height:36px}header nav{gap:0 16px;font-size:14px}header nav a,header .dd>button{padding:5px 0}}
 .share a{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 14px;font-weight:600}.share a:hover{border-color:var(--ind)}
 .vb{position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:6px;color:#fff;font-family:inherit;font-size:14px;font-weight:700;line-height:1;font-style:normal;padding:5px 8px;border-radius:7px;background:#0F172A99;pointer-events:none}.vb svg{width:20px;height:20px}
+.jg{--h:230px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px 10px}.jg::after{content:"";flex-grow:99}
+.it{flex:var(--r) 1 calc(var(--r) * var(--h));min-width:160px;max-width:calc(var(--r) * var(--h) * 1.5)}
+.it .pv{aspect-ratio:var(--r);background:transparent;border-radius:6px}.it small{display:block;color:var(--mut);margin:6px 0 2px}.it .row{gap:6px}.it .row button{padding:8px 14px}
+#sf select{border:0;background:#EEF2FF;color:#0F172A;border-radius:9px;padding:0 8px;font:600 14px inherit}#cx{background:none;color:#64748B;padding:0 10px}
+.va{background:none;color:var(--ind);padding:8px 0;font-size:16px}
+.bw{max-width:1400px;margin:auto;padding:20px 20px 60px}.bw #sf{max-width:none;margin:0 0 24px;border:1px solid var(--line)}.bw h1{font-size:clamp(26px,4vw,38px);margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}#fp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;flex:1}
+.bar select,.pager input{font:inherit;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.bar #sbi{margin-left:auto;background:var(--card);color:var(--ink);border:1px solid var(--line)}#fb,.burger{display:none}
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-top:40px}.pager button:disabled{opacity:.4;cursor:default}.pager #p1{background:none;color:var(--ink);padding-left:0}.pager input{width:80px}
+.burger{background:none;color:var(--ink);font-size:26px;padding:4px 8px;margin-left:auto}
+@media(max-width:700px){.jg{--h:150px}.it{min-width:140px}.burger{display:block}header nav{display:none}header.open nav{display:flex;flex-direction:column;align-items:flex-start;width:100%;order:3;max-height:70vh;overflow-y:auto}header .dd div{position:static;box-shadow:none;border:0}header .dd:hover div{display:none}header .dd:focus-within div{display:grid}
+#fb{display:block;background:var(--card);color:var(--ink);border:1px solid var(--line)}#fp{display:none;order:3;flex-basis:100%}#fp.open{display:flex}#sf{flex-wrap:wrap;gap:4px}#sf input{min-height:42px}}
+#cx[hidden]{display:none}.th{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
 </style></head>
 <body><header><div class="w"><a class="logo" href="#home"><img src="/logo.svg" alt="UseMyStock" class="h-9 w-auto" onerror="this.parentNode.innerHTML='<b>Use</b><b>My</b><b>Stock</b>'"></a>
 <nav><a href="#home">Home</a><span class="dd"><button>POD & Vectors ▾</button><div><button data-g="vec">All POD & Vectors</button><button data-g="vec" data-s="POD related">POD related</button><button data-g="vec" data-s="Clipart & illustration">Clipart & illustration</button><button data-g="vec" data-s="Backgrounds/Textures">Backgrounds/Textures</button><button data-g="vec" data-s="Signs/Symbols">Signs/Symbols</button><button data-g="vec" data-s="Business/Finance">Business/Finance</button><button data-g="vec" data-s="Holidays">Holidays</button><button data-g="vec" data-s="Template & Print">Template & Print</button></div></span><span class="dd"><button>Motion Graphics ▾</button><div><button data-g="vid">All Motion Graphics</button><button data-g="vid" data-s="Backgrounds/Textures">Backgrounds/Textures</button><button data-g="vid" data-s="Holidays concept">Holidays concept</button><button data-g="vid" data-s="Technology">Technology</button><button data-g="vid" data-s="Business/Finance">Business/Finance</button><button data-g="vid" data-s="Abstract">Abstract</button><button data-g="vid" data-s="Religion">Religion</button><button data-g="vid" data-s="Animated art">Animated art</button><button data-g="vid" data-s="Text animation">Text animation</button></div></span><a href="#contact">Contact</a></nav>
-<a class="adm" href="/admin" aria-label="Admin login" style="display:grid;place-items:center">🔒</a></div></header>
+<button class="burger" aria-label="Menu" aria-expanded="false">☰</button></div></header>
 <main>
 <div class="hero" id="home"><div class="w">
 <span class="badge">✦ Lowest Market Prices • 100% Commercial License</span>
 <h1>Premium Vector Graphics &amp; Motion Assets at Unbeatable Prices</h1>
 <p>Download Clipart, POD T-Shirt Designs, Illustrations, Flyers, Business Cards &amp; 4K Motion Backgrounds. All available as instant digital downloads.</p>
-<form class="search" id="sf"><input id="q" aria-label="Search assets" placeholder="Search vectors, flyers, backgrounds…"><button>Search</button></form>
+<form class="search" id="sf" role="search"><select id="st" aria-label="Type"><option value="">All</option><option value="vector">Vector</option><option value="video">Video</option></select><input id="q" aria-label="Search assets" placeholder="Search vectors, videos, backgrounds…"><button type="button" id="cx" aria-label="Clear search" hidden>✕</button><button>Search</button></form>
 <a class="b w-btn" href="#assets">Explore Assets</a>
 </div></div>
 
@@ -161,8 +174,8 @@ footer .logo{display:inline-flex;background:#fff;border-radius:12px;padding:10px
 </div></section>
 
 <section class="w" id="assets" style="padding-top:0">
-<div class="row" style="margin-bottom:22px"><h2>Trending Downloads</h2><div class="tabs" id="tabs"></div></div>
-<div class="grid" id="list"></div>
+<div class="row" style="margin-bottom:22px"><div class="th"><h2>Trending Downloads</h2><button class="va" data-tab="all">View all →</button></div><div class="tabs" id="tabs"></div></div>
+<div class="jg" id="list"></div>
 </section>
 
 <section class="w"><div class="c"><h2>Why Choose UseMyStock?</h2></div><div class="grid">
@@ -174,6 +187,13 @@ footer .logo{display:inline-flex;background:#fff;border-radius:12px;padding:10px
 
 
 </main>
+<div id="browse" class="bw" hidden><div id="bsearch"></div>
+<h1 id="bt"></h1><p id="bc" class="mut"></p>
+<div class="bar"><button id="fb" aria-expanded="false">☰ Filter &amp; sort</button><div id="fp"><select id="fsub" aria-label="Filter by subcategory"></select>
+<label>Sort by <select id="sort"><option value="new">Most Recent</option><option value="old">Oldest</option><option value="low">Price Low to High</option><option value="high">Price High to Low</option><option value="az">Title A-Z</option></select></label></div>
+<button id="sbi">📷 Search by image</button><input type="file" id="sbf" accept="image/*" hidden></div>
+<div class="jg" id="bgrid"></div>
+<div class="pager"><button id="p1">|← Go to page 1</button><span><button id="pp">← Previous</button> <button id="pn">Next Page →</button></span><label>Page <input id="pg" type="number" min="1"> of <b id="pt"></b></label></div></div>
 <div id="detail" hidden></div>
 <footer id="contact"><div class="w">
 <div class="grid">
@@ -186,8 +206,9 @@ footer .logo{display:inline-flex;background:#fff;border-radius:12px;padding:10px
 <dialog id="d"><button class="x" aria-label="Close">×</button><div id="m"></div></dialog>
 <script>
 const $=s=>document.querySelector(s),d=$('#d');
-let A=[],g='',s='',k='all';
-const TABS={all:['All',a=>true],vec:['POD & Vectors',a=>grp(a)=='vec'],fly:['Flyers & Cards',a=>a.category=='fly'||a.subcategory=='Template & Print'],vid:['Video Backgrounds',a=>grp(a)=='vid'&&a.subcategory=='Backgrounds/Textures'],ani:['Animated Graphics',a=>a.category=='ani'||['Animated art','Text animation'].includes(a.subcategory)]};
+let A=[];
+const TABS={all:'All',vec:'POD & Vectors',fly:'Flyers & Cards',vid:'Video Backgrounds',ani:'Animated Graphics'};
+const TO={all:{},vec:{type:'vector'},fly:{type:'vector',sub:'Template & Print'},vid:{type:'video',sub:'Backgrounds/Textures'},ani:{type:'video',sub:'Animated art'}};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const grp=a=>['vid','ani'].includes(a.category)?'vid':'vec';
 const gn=a=>grp(a)=='vid'?'Motion Graphics':'POD & Vectors';
@@ -198,7 +219,9 @@ function badge(a){const px=Math.max(0,...String(a.resolution||'').split(/\D+/).m
 const q=px>=3840?'4K':px>=1920?'HD':'';
 return `<em class="vb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor"/></svg>${[q,esc(a.duration)].filter(Boolean).join(' ')}</em>`}
 const tile=a=>`<button class="pv" data-id="${+a.id}" aria-label="View ${esc(a.title)}" title="${esc(a.title)}">${media(a,'')}${isV(a)?badge(a):''}<span>${esc(a.title)}</span></button>`;
-const card=a=>`<article class="card asset">${tile(a)}<small>ID: #${+a.id} • ${esc(a.format)}</small><div class="row"><span class="price">$${(+a.price).toFixed(2)}</span><button data-id="${+a.id}" data-buy="1">Buy Now</button></div></article>`;
+function ratio(a){const m=String(a.resolution||'').match(/(\d+)\D+(\d+)/);return m?Math.min(3,Math.max(.45,m[1]/m[2])):isV(a)?16/9:1}
+const item=a=>`<article class="it" style="--r:${ratio(a)}">${tile(a)}</article>`;
+const card=a=>`<article class="it" style="--r:${ratio(a)}">${tile(a)}<small>ID: #${+a.id} • ${esc(a.format)}</small><div class="row"><span class="price">$${(+a.price).toFixed(2)}</span><button data-id="${+a.id}" data-buy="1">Buy Now</button></div></article>`;
 function share(a){
 const link=location.origin+'/p/'+a.id,u=encodeURIComponent(link),t=encodeURIComponent(a.title),img=encodeURIComponent(location.origin+(isV(a)?'/poster/':'/media/')+a.id);
 return [['Pinterest',`https://www.pinterest.com/pin/create/button/?url=${u}&media=${img}&description=${t}`],['Facebook',`https://www.facebook.com/sharer/sharer.php?u=${u}`],['WhatsApp',`https://wa.me/?text=${t}%20${u}`],['X (Twitter)',`https://twitter.com/intent/tweet?url=${u}&text=${t}`]]
@@ -215,13 +238,49 @@ $('#detail').innerHTML=`<section class="w"><div class="dt"><div><div class="view
 <div><small>Upload date</small>${date}</div><div><small>Category</small>${gn(a)}${a.subcategory?' › '+esc(a.subcategory):''}</div>
 <div><small>License</small>Royalty-free commercial license</div><div class="who"><i>A</i>Admin</div></div></div></div>
 ${words.length?`<h2>Keywords</h2><div class="chips">${words.map(x=>`<button data-kw="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
-${sim.length?`<h2>Similar assets</h2><div class="sim">${sim.map(tile).join('')}</div>`:''}</section>`}
+${sim.length?`<h2>Similar assets</h2><div class="jg">${sim.map(item).join('')}</div>`:''}</section>`}
 function draw(){
-const q=$('#q').value.trim().toLowerCase();
-$('#tabs').innerHTML=Object.entries(TABS).map(([x,v])=>`<button data-tab="${x}" aria-pressed="${x==k&&!g&&!s}">${v[0]}</button>`).join('');
-const L=A.filter(a=>TABS[k][1](a)&&(!g||grp(a)==g)&&(!s||a.subcategory==s)&&[a.id,a.title,a.keywords,a.format,a.subcategory].join(' ').toLowerCase().includes(q));
-$('#list').innerHTML=L.map(card).join('')||'<p class="mut">No assets here yet.</p>';
+$('#tabs').innerHTML=Object.entries(TABS).map(([x,v])=>`<button data-tab="${x}">${v}</button>`).join('');
+$('#list').innerHTML=A.slice(0,12).map(card).join('')||'<p class="mut">No assets here yet.</p>';
 }
+const isBrowse=()=>new URLSearchParams(location.search).get('view')=='browse';
+const param=k=>new URLSearchParams(location.search).get(k)||'';
+// Moves to the home page (no values) or to the browse page
+function go(p){
+const u=new URLSearchParams();for(const[k,v]of Object.entries(p||{}))if(v)u.set(k,v);
+if(p)u.set('view','browse');
+history.pushState('',document.title,p?'/?'+u:'/');imageHits=null;route();scrollTo(0,0)}
+const now=()=>({type:param('type'),sub:param('sub'),q:param('q'),sort:param('sort'),page:param('page')});
+const SUBS={vector:['POD related','Clipart & illustration','Backgrounds/Textures','Signs/Symbols','Business/Finance','Holidays','Template & Print'],video:['Backgrounds/Textures','Holidays concept','Technology','Business/Finance','Abstract','Religion','Animated art','Text animation']};
+const PER=60;
+let imageHits=null,pages=1;
+function browse(){
+const {type,sub,q,sort,page}=now(),words=q.toLowerCase();
+let L=imageHits||A.filter(a=>(!type||(grp(a)=='vid')==(type=='video'))&&(!sub||a.subcategory==sub)&&[a.id,a.title,a.keywords,a.format,a.subcategory].join(' ').toLowerCase().includes(words));
+if(!imageHits){const by={old:(a,b)=>a.id-b.id,low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,az:(a,b)=>String(a.title).localeCompare(b.title)}[sort]||((a,b)=>b.id-a.id);L=[...L].sort(by)}
+pages=Math.max(1,Math.ceil(L.length/PER));const p=Math.min(pages,Math.max(1,parseInt(page)||1));
+$('#bt').textContent=imageHits?'Visually similar results':sub||(q?'Results for “'+q+'”':type=='video'?'Motion Graphics & Video':type=='vector'?'Vectors & POD Designs':'All Assets');
+$('#bc').textContent=imageHits?L.length+' closest matches to your picture, best first.':L.length+(type=='video'?' royalty-free motion graphics and video backgrounds, including 4K MP4, MOV and WebM files for download.':type=='vector'?' royalty-free vectors & POD designs, including print-ready AI, EPS and SVG files for download.':' royalty-free vectors and motion graphics available for download.');
+const list=type?SUBS[type]:[...new Set([...SUBS.vector,...SUBS.video])];
+$('#fsub').innerHTML='<option value="">All subcategories</option>'+list.map(x=>`<option>${esc(x)}</option>`).join('');$('#fsub').value=sub;
+$('#sort').value=sort||'new';$('#st').value=type;$('#q').value=q;$('#cx').hidden=!q;
+$('#bgrid').innerHTML=L.slice((p-1)*PER,p*PER).map(card).join('')||'<p class="mut">Nothing found. Try another word or filter.</p>';
+$('#pg').value=p;$('#pg').max=pages;$('#pt').textContent=pages;$('#pp').disabled=$('#p1').disabled=p<=1;$('#pn').disabled=p>=pages}
+function turn(p){p=Math.min(pages,Math.max(1,p||1));const u=new URLSearchParams(location.search);u.set('page',p);history.pushState('',document.title,'/?'+u+location.hash);browse();$('#bt').scrollIntoView()}
+// Search by image: compares colours and layout in the browser. The picture is never uploaded
+const prints=new Map();
+function print(img){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,16,16);x.drawImage(img,0,0,16,16);return{d:x.getImageData(0,0,16,16).data,r:(img.videoWidth||img.naturalWidth||img.width)/(img.videoHeight||img.naturalHeight||img.height)}}
+const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+const frame=src=>new Promise((ok,no)=>{const v=document.createElement('video');v.muted=true;v.preload='auto';v.onloadeddata=()=>ok(v);v.onerror=no;v.src=src+'#t=1'});
+async function byImage(file){
+if(!file||!file.type.startsWith('image'))return;
+if(!isBrowse())go({});$('#bt').textContent='Searching by image…';
+try{const url=URL.createObjectURL(file),mine=print(await load(url));URL.revokeObjectURL(url);let n=0;const scored=[];
+for(const a of A){$('#bc').textContent='Comparing '+(++n)+' of '+A.length+'…';
+try{if(!prints.has(a.id))prints.set(a.id,print(isV(a)?await load('/poster/'+a.id).catch(()=>frame('/media/'+a.id)):await load('/media/'+a.id)));
+const o=prints.get(a.id);let s=0;for(let i=0;i<o.d.length;i++)if(i%4<3)s+=Math.abs(o.d[i]-mine.d[i]);
+scored.push([s/768+Math.abs(Math.log(o.r/mine.r))*30,a])}catch{}}
+imageHits=scored.sort((x,y)=>x[0]-y[0]).slice(0,60).map(x=>x[1]);browse()}catch{$('#bt').textContent='Could not read that picture';$('#bc').textContent=''}}
 const MAIL='mystock.com40@gmail.com',mail=`<a href="mailto:${MAIL}">${MAIL}</a>`;
 const MOR='Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns.';
 const PAGES=['About Us','License Agreement','Terms & Conditions','Privacy Policy','Refund Policy','My Downloads','Contact Support'];
@@ -272,24 +331,40 @@ d.addEventListener('close',()=>$('#m').innerHTML='');
 $('.x').onclick=()=>d.close();
 for(const [ev,play] of [['mouseover',1],['mouseout',0]])document.addEventListener(ev,e=>{const p=e.target.closest('.pv'),v=p&&p.querySelector('video');if(v&&!p.contains(e.relatedTarget))play?v.play().catch(()=>{}):v.pause()});
 document.addEventListener('click',e=>{
-const t=e.target.closest('[data-g],[data-tab],[data-id],[data-kw],[data-page],#buy,#dl,#copy,#cl');if(!t)return;
+const t=e.target.closest('[data-g],[data-tab],[href="#home"],[data-id],[data-kw],[data-page],#buy,#dl,#copy,#cl');if(!t)return;
 if(t.id=='buy'){const a=A.find(x=>'#asset-'+x.id==location.hash);if(a)checkout(a)}
 else if(t.id=='dl')$('#note').textContent='Download becomes available after payment.';
 else if(t.id=='cl')navigator.clipboard?.writeText(t.dataset.link).then(()=>t.textContent='Link copied').catch(()=>{});
 else if(t.id=='copy')navigator.clipboard?.writeText(t.dataset.n).then(()=>t.textContent='Copied').catch(()=>{});
-else if('kw' in t.dataset){k='all';g=s='';$('#q').value=t.dataset.kw;history.pushState('',document.title,'/');route();draw();$('#assets').scrollIntoView()}
-else if(t.dataset.tab){k=t.dataset.tab;g=s='';draw()}
-else if('g' in t.dataset){e.preventDefault();k='all';g=t.dataset.g;s=t.dataset.s||'';$('#q').value='';t.blur();if(location.hash)history.pushState('',document.title,'/');route();draw();$('#assets').scrollIntoView()}
+else if('kw' in t.dataset)go({q:t.dataset.kw});
+else if(t.dataset.tab)go(TO[t.dataset.tab]);
+else if('g' in t.dataset){e.preventDefault();t.blur();$('header').classList.remove('open');go({type:t.dataset.g=='vid'?'video':'vector',sub:t.dataset.s||''})}
+else if(t.getAttribute('href')=='#home'){e.preventDefault();$('header').classList.remove('open');$('#q').value='';$('#st').value='';$('#cx').hidden=true;go()}
 else if(t.dataset.id){if(t.dataset.buy){const a=A.find(x=>x.id==t.dataset.id);if(a)checkout(a)}else{location.hash='asset-'+t.dataset.id;route()}}
 else if(PAGES.includes(t.dataset.page))legal(t.dataset.page);
 else show(`<h3>${esc(t.dataset.page)}</h3><p class="mut">This page or link has not been added yet.</p>`);
 });
 let shown='';
-function route(){const h=location.hash.slice(1),m=/^asset-(\d+)$/.exec(h),a=m&&A.find(x=>x.id==m[1]);
-$('#detail').hidden=!a;$('main').hidden=!!a;
+const home=$('#sf').parentNode,after=$('#sf').nextSibling;
+function route(){const h=location.hash.slice(1),m=/^asset-(\d+)$/.exec(h),a=m&&A.find(x=>x.id==m[1]),b=!a&&isBrowse();
+$('#detail').hidden=!a;$('main').hidden=!!a||b;$('#browse').hidden=!b;
+if(b)$('#bsearch').append($('#sf'));else home.insertBefore($('#sf'),after);
 if(!a){$('#detail').innerHTML='';shown=''}else if(shown!=h){shown=h;detail(a);scrollTo(0,0)}
-if(h&&!a)document.getElementById(h)?.scrollIntoView()}
-addEventListener('hashchange',route);route();
-$('#sf').onsubmit=e=>{e.preventDefault();g=s='';k='all';draw();$('#assets').scrollIntoView()};
+if(b)browse();else if(h&&!a)document.getElementById(h)?.scrollIntoView()}
+addEventListener('hashchange',route);addEventListener('popstate',()=>{imageHits=null;route()});route();
+$('#sf').onsubmit=e=>{e.preventDefault();go({type:$('#st').value,q:$('#q').value.trim(),sort:param('sort')})};
+$('#q').oninput=()=>$('#cx').hidden=!$('#q').value;
+// Clears the word only: the visitor stays on the same page and can search again
+$('#cx').onclick=()=>{$('#q').value='';$('#cx').hidden=true;if(isBrowse()&&(param('q')||imageHits))go({...now(),q:'',page:''});$('#q').focus()};
+$('#fsub').onchange=()=>go({...now(),sub:$('#fsub').value,page:''});
+$('#sort').onchange=()=>go({...now(),sort:$('#sort').value,page:''});
+$('#pn').onclick=()=>turn(+$('#pg').value+1);$('#pp').onclick=()=>turn(+$('#pg').value-1);$('#p1').onclick=()=>turn(1);$('#pg').onchange=()=>turn(+$('#pg').value);
+$('#sbi').onclick=()=>$('#sbf').click();$('#sbf').onchange=e=>{byImage(e.target.files[0]);e.target.value=''};
+addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()});
+addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(!f)return;e.preventDefault();if(!d.open)byImage(f)});
+$('#fb').onclick=()=>$('#fb').setAttribute('aria-expanded',$('#fp').classList.toggle('open'));
+$('.burger').onclick=()=>$('.burger').setAttribute('aria-expanded',$('header').classList.toggle('open'));
+// Use each preview's true shape so nothing is cut or padded
+for(const ev of ['load','loadedmetadata'])document.addEventListener(ev,e=>{const m=e.target,it=m.closest?.('.it'),w=m.videoWidth||m.naturalWidth,ht=m.videoHeight||m.naturalHeight;if(it&&w&&ht)it.style.setProperty('--r',Math.min(3,Math.max(.45,w/ht)))},true);
 fetch('/api/assets').then(r=>r.ok?r.json():Promise.reject()).then(L=>{A=L;draw();const n=new URLSearchParams(location.search).get('asset')||(/^\/p\/(\d+)/.exec(location.pathname)||[])[1];if(n&&!location.hash)location.hash='asset-'+n;route()}).catch(()=>$('#list').textContent='Could not load assets. Please refresh.');
 </script></body></html>

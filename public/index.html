@@ -7,6 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="description" content="UseMyStock is a microstock storefront for vector graphics, POD designs, and motion assets, delivered as instant digital downloads.">
 <link rel="canonical" href="https://usemystock.com/">
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F8FAFC;--card:#fff;--ink:#0F172A;--mut:#526077;--line:#E2E8F0;--ind:#6366F1;--pink:#EC4899;--btn:#4F46E5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -327,12 +328,49 @@ show(`<div class="co"><h3>Guest Checkout</h3><div class="co-item">${media(a,'')}
 <p class="co-lic"><b>Commercial License</b><br>A royalty-free commercial license is included with this purchase.</p>
 <form id="cof"><label>Email address<input type="email" required placeholder="you@example.com" autocomplete="email"></label><p class="mut">Your download link will be sent to this email.</p><label class="agree"><input type="checkbox" required> I agree to the Terms &amp; Conditions, License Agreement and Refund Policy.</label><button>Proceed to Secure Payment (Card / PayPal)</button></form><p id="com" role="status"></p></div>`);
 $('#cof').onsubmit=e=>{e.preventDefault();$('#com').textContent='Payment gateway verification is in progress. Instant automated checkout will be active shortly.'}}
+// ---- Paddle checkout ----
+const PADDLE_TOKEN='PASTE_MY_TEST_TOKEN_HERE';
+const store=(box,k,v)=>{try{if(v===undefined)return box.getItem(k);box.setItem(k,v)}catch{return null}};
+// Test mode: open the site once with ?paytest=1 and enter the admin password
+if(new URLSearchParams(location.search).has('paytest')){const p=prompt('Admin password, to test payments');if(p)store(sessionStorage,'paytest',p)}
+const bought=()=>{try{return JSON.parse(store(localStorage,'bought'))||[]}catch{return[]}};
+let paying=null,paddleReady=false;
+if(window.Paddle&&!PADDLE_TOKEN.startsWith('PASTE')){
+Paddle.Environment.set("sandbox");
+Paddle.Initialize({token:PADDLE_TOKEN,eventCallback:ev=>{
+if(ev.name!='checkout.completed')return;
+const tx=ev.data.transaction_id,asset=ev.data.custom_data?.asset_id||paying;
+store(localStorage,'bought',JSON.stringify([{tx,asset},...bought().filter(x=>x.tx!=tx)].slice(0,20)));
+setTimeout(()=>{Paddle.Checkout.close();ready(tx,asset)},1500)}});
+paddleReady=true}
+async function buy(a){
+const key=store(sessionStorage,'paytest');
+if(!paddleReady||!key)return checkout(a);
+paying=String(a.id);show('<h3>Opening secure checkout…</h3>');
+try{const r=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json','X-Test-Key':key},body:JSON.stringify({asset_id:a.id})}),j=await r.json();
+if(!r.ok)throw new Error(j.error=='closed'?'Wrong test password. Open the site with ?paytest=1 again.':j.error);
+d.close();Paddle.Checkout.open({transactionId:j.transaction_id,settings:{displayMode:'overlay',showAddDiscounts:false}})}
+catch(e){show(`<h3>Checkout could not open</h3><p class="mut">${esc(e.message)}</p>`)}}
+// Waits until Paddle confirms the payment, then shows the download button
+async function ready(tx,asset,tries=0){
+const link=`/api/download?tx=${encodeURIComponent(tx)}&asset=${+asset}`;
+if(!tries)show(`<h3>Payment received</h3><div id="dlbox" role="status"><p class="mut">Preparing your download…</p></div>`);
+const box=$('#dlbox');if(!box)return;
+try{const r=await fetch(link+'&check=1'),j=await r.json();
+if(r.ok)return box.innerHTML=`<p>Your file is ready. ${+j.left} downloads left.</p><a class="b wide" href="${link}" download style="text-align:center">Download file</a><p class="mut">Keep this order number: ${esc(tx)}</p>`;
+if((r.status==409||r.status==502)&&tries<20)return setTimeout(()=>ready(tx,asset,tries+1),2000);
+box.innerHTML=`<p>${esc(j.error)}</p><p class="mut">Order number: ${esc(tx)}</p>`}
+catch{if(tries<20)setTimeout(()=>ready(tx,asset,tries+1),2000)}}
+// Purchases made on this browser, listed under My Downloads
+function purchases(){const L=bought();if(!L.length)return;
+$('.lb').insertAdjacentHTML('afterbegin',`<h4>Bought on this device</h4><ul>${L.map(x=>`<li>Asset #${+x.asset} <button data-tx="${esc(x.tx)}" data-asset="${+x.asset}">Get file</button></li>`).join('')}</ul>`);
+for(const b of document.querySelectorAll('[data-tx]'))b.onclick=()=>ready(b.dataset.tx,b.dataset.asset)}
 d.addEventListener('close',()=>$('#m').innerHTML='');
 $('.x').onclick=()=>d.close();
 for(const [ev,play] of [['mouseover',1],['mouseout',0]])document.addEventListener(ev,e=>{const p=e.target.closest('.pv'),v=p&&p.querySelector('video');if(v&&!p.contains(e.relatedTarget))play?v.play().catch(()=>{}):v.pause()});
 document.addEventListener('click',e=>{
 const t=e.target.closest('[data-g],[data-tab],[href="#home"],[data-id],[data-kw],[data-page],#buy,#dl,#copy,#cl');if(!t)return;
-if(t.id=='buy'){const a=A.find(x=>'#asset-'+x.id==location.hash);if(a)checkout(a)}
+if(t.id=='buy'){const a=A.find(x=>'#asset-'+x.id==location.hash);if(a)buy(a)}
 else if(t.id=='dl')$('#note').textContent='Download becomes available after payment.';
 else if(t.id=='cl')navigator.clipboard?.writeText(t.dataset.link).then(()=>t.textContent='Link copied').catch(()=>{});
 else if(t.id=='copy')navigator.clipboard?.writeText(t.dataset.n).then(()=>t.textContent='Copied').catch(()=>{});
@@ -340,8 +378,8 @@ else if('kw' in t.dataset)go({q:t.dataset.kw});
 else if(t.dataset.tab)go(TO[t.dataset.tab]);
 else if('g' in t.dataset){e.preventDefault();t.blur();$('header').classList.remove('open');go({type:t.dataset.g=='vid'?'video':'vector',sub:t.dataset.s||''})}
 else if(t.getAttribute('href')=='#home'){e.preventDefault();$('header').classList.remove('open');$('#q').value='';$('#st').value='';$('#cx').hidden=true;go()}
-else if(t.dataset.id){if(t.dataset.buy){const a=A.find(x=>x.id==t.dataset.id);if(a)checkout(a)}else{location.hash='asset-'+t.dataset.id;route()}}
-else if(PAGES.includes(t.dataset.page))legal(t.dataset.page);
+else if(t.dataset.id){if(t.dataset.buy){const a=A.find(x=>x.id==t.dataset.id);if(a)buy(a)}else{location.hash='asset-'+t.dataset.id;route()}}
+else if(PAGES.includes(t.dataset.page)){legal(t.dataset.page);if(t.dataset.page=='My Downloads')purchases()}
 else show(`<h3>${esc(t.dataset.page)}</h3><p class="mut">This page or link has not been added yet.</p>`);
 });
 let shown='';

@@ -329,7 +329,7 @@ show(`<div class="co"><h3>Guest Checkout</h3><div class="co-item">${media(a,'')}
 <form id="cof"><label>Email address<input type="email" required placeholder="you@example.com" autocomplete="email"></label><p class="mut">Your download link will be sent to this email.</p><label class="agree"><input type="checkbox" required> I agree to the Terms &amp; Conditions, License Agreement and Refund Policy.</label><button>Proceed to Secure Payment (Card / PayPal)</button></form><p id="com" role="status"></p></div>`);
 $('#cof').onsubmit=e=>{e.preventDefault();$('#com').textContent='Payment gateway verification is in progress. Instant automated checkout will be active shortly.'}}
 // ---- Paddle checkout ----
-const PADDLE_TOKEN='PASTE_MY_TEST_TOKEN_HERE';
+const PADDLE_TOKEN='live_14488128039d8ec33f8ee75130e';
 const store=(box,k,v)=>{try{if(v===undefined)return box.getItem(k);box.setItem(k,v)}catch{return null}};
 // Test mode: open the site once with ?paytest=1 and enter the admin password
 if(new URLSearchParams(location.search).has('paytest')){const p=prompt('Admin password, to test payments');if(p)store(sessionStorage,'paytest',p)}

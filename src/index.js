@@ -1,7 +1,8 @@
 const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS assets (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, description TEXT, keywords TEXT, category TEXT NOT NULL, format TEXT NOT NULL, price REAL NOT NULL, preview_type TEXT NOT NULL, file_name TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP);",
   "INSERT INTO sqlite_sequence (name, seq) SELECT 'assets', 1000 WHERE NOT EXISTS (SELECT 1 FROM sqlite_sequence WHERE name = 'assets');",
-  "CREATE TABLE IF NOT EXISTS custom_orders (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL, service TEXT, details TEXT NOT NULL, extra TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);"
+  "CREATE TABLE IF NOT EXISTS custom_orders (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL, service TEXT, details TEXT NOT NULL, extra TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);",
+  "CREATE TABLE IF NOT EXISTS downloads (tx_id TEXT PRIMARY KEY, asset_id INTEGER, count INTEGER);"
 ];
 
 const json = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -39,6 +40,59 @@ async function productPage(req, env, url, id) {
     .on("title", { element: e => e.setInnerContent(a.title + " | UseMyStock") })
     .on("head", { element: e => e.append(tags + `<meta name="description" content="${esc(desc)}">`, { html: true }) })
     .transform(await env.ASSETS.fetch(new Request(url.origin + "/")));
+}
+
+// Sandbox test mode. For live payments change both lines and use a live API key and token
+const PADDLE_API = "https://sandbox-api.paddle.com";
+const SANDBOX = true;
+const LIMIT = 10;
+
+const paddle = (env, path, init = {}) => fetch(PADDLE_API + path, { ...init, headers: { Authorization: "Bearer " + env.PADDLE_API_KEY, "Content-Type": "application/json" } });
+
+// The price always comes from the database, so a buyer can't change it
+async function createCheckout(req, env) {
+  // Sandbox cards are public, so only the owner may test. Otherwise anyone could take files for free
+  if (SANDBOX && (!env.ADMIN_PASSWORD || req.headers.get("X-Test-Key") !== env.ADMIN_PASSWORD)) return json({ error: "closed" }, 403);
+  if (!env.PADDLE_API_KEY) return json({ error: "PADDLE_API_KEY is not set" }, 500);
+  const { asset_id } = await req.json();
+  const a = await env.DB.prepare("SELECT id,title,price FROM assets WHERE id=? AND status='published'").bind(Number(asset_id)).first();
+  if (!a) return json({ error: "Asset not found" }, 404);
+  const name = (a.title || "Asset " + a.id).slice(0, 150), custom = { asset_id: String(a.id) };
+  const res = await paddle(env, "/transactions", { method: "POST", body: JSON.stringify({
+    items: [{ quantity: 1, price: { description: name, name, billing_cycle: null, tax_mode: "account_setting", custom_data: custom,
+      unit_price: { amount: String(Math.round(a.price * 100)), currency_code: "USD" }, quantity: { minimum: 1, maximum: 1 },
+      product: { name, tax_category: "standard" } } }],
+    custom_data: custom
+  }) });
+  const body = await res.json();
+  if (!res.ok) { console.error(JSON.stringify(body)); return json({ error: "Paddle: " + (body.error?.detail || res.status) }, 502); }
+  await env.DB.prepare("INSERT INTO downloads (tx_id,asset_id,count) VALUES (?,?,0)").bind(body.data.id, a.id).run();
+  return json({ transaction_id: body.data.id });
+}
+
+async function download(req, env, url) {
+  const tx = url.searchParams.get("tx") || "", id = Number(url.searchParams.get("asset"));
+  if (!/^txn_[a-z0-9]+$/.test(tx) || !id) return json({ error: "Invalid download link" }, 400);
+  // Only checkouts created by this site, for this exact file
+  const row = await env.DB.prepare("SELECT count FROM downloads WHERE tx_id=? AND asset_id=?").bind(tx, id).first();
+  if (!row) return json({ error: "Purchase not found" }, 404);
+  const res = await paddle(env, "/transactions/" + encodeURIComponent(tx));
+  if (!res.ok) return json({ error: "Could not verify the payment. Please try again." }, 502);
+  const { data } = await res.json();
+  // "billed" is not accepted: a billed transaction has not been paid yet
+  if (data.status !== "completed" && data.status !== "paid") return json({ error: "Payment not completed yet" }, 409);
+  const item = data.items?.[0];
+  if (String(data.custom_data?.asset_id) !== String(id) || String(item?.price?.custom_data?.asset_id) !== String(id)) return json({ error: "This payment is for another file" }, 403);
+  if (row.count >= LIMIT) return json({ error: "Download limit reached. Please contact support." }, 429);
+  if (url.searchParams.has("check")) return json({ ready: true, left: LIMIT - row.count });
+
+  const a = await env.DB.prepare("SELECT file_name FROM assets WHERE id=?").bind(id).first();
+  const file = a && ((await env.R2_BUCKET.get("master:" + id))?.body || await env.FILES_KV?.get("master:" + id, "stream"));
+  if (!file) return json({ error: "File not found. Please contact support." }, 404);
+  const used = await env.DB.prepare("UPDATE downloads SET count=count+1 WHERE tx_id=? AND count<? RETURNING count").bind(tx, LIMIT).first();
+  if (!used) return json({ error: "Download limit reached. Please contact support." }, 429);
+  return new Response(file, { headers: { "Content-Type": "application/octet-stream", "Cache-Control": "no-store",
+    "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(a.file_name)}` } });
 }
 
 export default {
@@ -83,6 +137,9 @@ export default {
           : (await env.R2_BUCKET.get(key, r ? { range: { offset: start, length: end - start + 1 } } : undefined)).body;
         return new Response(body, { status, headers });
       }
+
+      if (path === "/api/checkout" && m === "POST") return await createCheckout(req, env);
+      if (path === "/api/download" && m === "GET") return await download(req, env, url);
 
       if (path === "/api/orders" && m === "POST") {
         const b = await req.json();
